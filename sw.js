@@ -1,7 +1,7 @@
 /* 말씀생활 서비스 워커 — 오프라인에서도 앱 껍데기와 담긴 구절이 열립니다.
    · 버전을 올리면 새 캐시로 교체됩니다. (CACHE 이름 변경)
    · 성경 전체 JSON(data/bible-krv.json)은 처음 검색할 때 내려받아 캐시합니다. */
-var CACHE = 'malssum-life-v2';
+var CACHE = 'malssum-life-v3';
 var CORE = [
   './',
   './index.html',
@@ -27,7 +27,12 @@ var CORE = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(CORE).catch(function () { /* 일부 실패해도 설치 진행 */ });
+      /* cache:'reload' — 브라우저 HTTP 캐시(최대 10분)에 남은 옛 파일 대신 서버의 최신 파일을 받아 담는다 */
+      return Promise.all(CORE.map(function (url) {
+        return fetch(new Request(url, { cache: 'reload' })).then(function (res) {
+          if (res && res.ok) return c.put(url, res);
+        }).catch(function () { /* 일부 실패해도 설치 진행 */ });
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
