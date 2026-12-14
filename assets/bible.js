@@ -249,7 +249,7 @@
         } else {
           body += '<div class="results">' + res.items.map(function (it) {
             var bi = it.ref ? findBook(it.bookName) : it.book;
-            var refName = it.ref || (it.bookName + ' ' + it.chapter + ':' + it.verse);
+            var refName = it.ref || (bookName(bi) + ' ' + it.chapter + ':' + it.verse);
             return '<button class="hit" data-act="bible-open" data-b="' + bi + '" data-c="' + it.chapter + '" data-v="' + it.verse + '">' +
               '<span class="hit__ref">' + Core.esc(refName) + '</span>' +
               '<span class="hit__text">' + highlight(it.text, Bible.q) + '</span></button>';
