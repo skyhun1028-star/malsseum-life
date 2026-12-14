@@ -1,0 +1,90 @@
+/* 말씀생활 서비스 워커 — 오프라인에서도 앱 껍데기와 담긴 구절이 열립니다.
+   · 버전을 올리면 새 캐시로 교체됩니다. (CACHE 이름 변경)
+   · 성경 전체 JSON(data/bible-krv.json)은 처음 검색할 때 내려받아 캐시합니다. */
+var CACHE = 'malssum-life-v1';
+var CORE = [
+  './',
+  './index.html',
+  './assets/app.css',
+  './assets/core.js',
+  './assets/app.js',
+  './assets/quiz.js',
+  './assets/memo.js',
+  './assets/bible.js',
+  './assets/hymns.js',
+  './assets/map.js',
+  './data/verses.js',
+  './data/quiz.js',
+  './data/hymns.js',
+  './data/churches.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/favicon.svg'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return c.addAll(CORE).catch(function () { /* 일부 실패해도 설치 진행 */ });
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  // 페이지 이동: 네트워크 우선, 실패하면 캐시된 index
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        return res;
+      }).catch(function () {
+        return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
+      })
+    );
+    return;
+  }
+
+  // 성경 본문: 캐시 우선(한 번 받으면 계속 사용)
+  if (url.pathname.indexOf('/data/bible-krv.json') !== -1) {
+    e.respondWith(
+      caches.match(req).then(function (hit) {
+        return hit || fetch(req).then(function (res) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  // 그 밖의 정적 파일: 캐시 우선 + 백그라운드 갱신
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var net = fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
+});

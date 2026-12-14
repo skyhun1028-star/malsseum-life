@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="말씀생활">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CEA04E"/>
+      <stop offset="1" stop-color="#8A601A"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#g)"/>
+  <path d="M31 21c-4-2.6-9-3.4-14-2.4v25c5-1 10-.2 14 2.4V21z" fill="#FFFDF7"/>
+  <path d="M33 21c4-2.6 9-3.4 14-2.4v25c-5-1-10-.2-14 2.4V21z" fill="#F2E8D2"/>
+  <rect x="31" y="19" width="2" height="27" rx="1" fill="#B0802C"/>
+  <g fill="#C6A060">
+    <rect x="21" y="26" width="7" height="1.7" rx=".85"/>
+    <rect x="21" y="31" width="7" height="1.7" rx=".85"/>
+    <rect x="21" y="36" width="7" height="1.7" rx=".85"/>
+    <rect x="36" y="26" width="7" height="1.7" rx=".85"/>
+    <rect x="36" y="31" width="7" height="1.7" rx=".85"/>
+    <rect x="36" y="36" width="7" height="1.7" rx=".85"/>
+  </g>
+  <circle cx="47" cy="14" r="3.4" fill="#FAF6EC"/>
+  <rect x="49" y="6" width="1.8" height="8" rx=".9" fill="#FAF6EC"/>
+</svg>

@@ -1,0 +1,6 @@
+# 말씀생활 — robots.txt
+User-agent: *
+Allow: /
+Disallow: /data/bible-krv.json
+
+Sitemap: https://skyhun1028-star.github.io/malsseum-life/sitemap.xml

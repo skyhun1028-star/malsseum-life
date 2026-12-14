@@ -1,0 +1,59 @@
+{
+  "name": "말씀생활 — 말씀 퀴즈·암송·검색",
+  "short_name": "말씀생활",
+  "description": "말씀 퀴즈 4단계, 노래방 암송, 개역한글 66권 검색, 찬송가 반주, 천안 서북구 교회 지도를 담은 무료 웹앱",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "browser"
+  ],
+  "orientation": "portrait",
+  "background_color": "#FAF6EC",
+  "theme_color": "#FAF6EC",
+  "categories": [
+    "lifestyle",
+    "education",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "오늘의 말씀 암송",
+      "short_name": "암송",
+      "url": "./#/memo"
+    },
+    {
+      "name": "말씀 검색",
+      "short_name": "검색",
+      "url": "./#/bible"
+    },
+    {
+      "name": "교회 지도",
+      "short_name": "지도",
+      "url": "./#/map"
+    }
+  ]
+}
