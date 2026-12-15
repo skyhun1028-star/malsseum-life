@@ -278,10 +278,16 @@
   /* 소리가 없을 때 어절 하나가 머무는 시간(ms) */
   function wordMs() { return Math.round(SPEED_BASE_MS / speedFactor()); }
 
+  /* 낭독 오디오를 다시 만들면 이 값을 올린다 — 브라우저·서비스워커가 옛 파일을 계속 쓰지 않도록 */
+  var AUDIO_VERSION = '2';
+
   function audioSrc(v) {
-    if (v.audio) return v.audio;
-    var i = verses().map(function (x) { return x.id; }).indexOf(v.id) + 1;
-    return i > 0 ? 'audio/verses/v' + ('00' + i).slice(-3) + '.mp3' : '';
+    var p = v.audio;
+    if (!p) {
+      var i = verses().map(function (x) { return x.id; }).indexOf(v.id) + 1;
+      p = i > 0 ? 'audio/verses/v' + ('00' + i).slice(-3) + '.mp3' : '';
+    }
+    return p ? p + '?v=' + AUDIO_VERSION : '';
   }
 
   function markSeg(act, val) {
