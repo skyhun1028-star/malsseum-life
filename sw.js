@@ -1,7 +1,7 @@
 /* 말씀생활 서비스 워커 — 오프라인에서도 앱 껍데기와 담긴 구절이 열립니다.
    · 버전을 올리면 새 캐시로 교체됩니다. (CACHE 이름 변경)
    · 성경 전체 JSON(data/bible-krv.json)은 처음 검색할 때 내려받아 캐시합니다. */
-var CACHE = 'malssum-life-v6';
+var CACHE = 'malssum-life-v7';
 var CORE = [
   './',
   './index.html',

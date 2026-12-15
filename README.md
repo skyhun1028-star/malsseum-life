@@ -30,7 +30,7 @@
 
 - 성경 본문: 개역한글(1961) — 저작권 만료(퍼블릭 도메인)
 - 찬송가: 가사 미수록(저작권). 제목·주제만 두고 공식 영상 검색으로 연결 (연주·반주 기능 없음)
-- 낭독 오디오: 66구절 `audio/verses/vNNN.mp3` (edge-tts `ko-KR-HyunsuNeural`, 속도 -10%), 랩 비트 `audio/rap_beat.mp3`(직접 합성, 88 BPM)
+- 낭독 오디오: 66구절 `audio/verses/vNNN.mp3` (edge-tts `ko-KR-HyunsuNeural`, 속도 -30% — 약 4.0음절/초로 또박또박), 랩 비트 `audio/rap_beat.mp3`(직접 합성, 88 BPM)
 - 아이콘·OG 이미지: 자체 제작
 - 코드·디자인: © 2026 말씀생활
 
