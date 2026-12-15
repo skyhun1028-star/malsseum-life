@@ -217,6 +217,8 @@
   Core.sheet = function (html) {
     ensureSheet();
     sheetEl.innerHTML = '<div class="sheet__grip"></div>' + html;
+    sheetEl.removeAttribute('aria-hidden');
+    sheetEl.removeAttribute('inert');
     sheetBg.classList.add('is-on');
     sheetEl.classList.add('is-on');
     sheetEl.scrollTop = 0;
@@ -225,6 +227,9 @@
     if (!sheetEl) return;
     sheetBg.classList.remove('is-on');
     sheetEl.classList.remove('is-on');
+    /* 닫힌 시트가 화면 낭독기·초점 이동에 남지 않도록 */
+    sheetEl.setAttribute('aria-hidden', 'true');
+    sheetEl.setAttribute('inert', '');
   };
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') Core.closeSheet();
