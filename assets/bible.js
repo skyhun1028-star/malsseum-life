@@ -198,10 +198,33 @@
     }
   }
 
+  /* ---------------- 통독 진도 ---------------- */
+  function chapterLabel(key) {
+    var p = String(key).split(':');
+    var bi = Number(p[0]), ci = Number(p[1]);
+    return bookName(bi) + ' ' + ci + '장';
+  }
+
+  function readProgressHTML() {
+    var s = Core.read.stats();
+    return '<div class="card stack" style="margin-top:12px">' +
+      '<div class="spread"><b style="font-size:14px">성경 통독 진도</b>' +
+        '<span class="tiny muted">' + s.read + ' / ' + s.total + '장 · ' + s.pct + '%</span></div>' +
+      '<div class="progress"><div class="progress__bar" style="width:' + s.pct + '%"></div></div>' +
+      '<div class="row row--wrap" style="gap:6px">' +
+        '<span class="badge badge--sage">연속 읽기 ' + s.streak + '일</span>' +
+        '<span class="badge badge--line">' + (s.today ? '오늘 읽었어요' : '오늘은 아직') + '</span>' +
+        (s.last ? '<span class="badge badge--line">최근 ' + Core.esc(chapterLabel(s.last)) + '</span>' : '') +
+      '</div>' +
+      '<p class="tiny muted">권을 골라 장을 읽고 <b>읽음 완료</b>를 누르면 기록돼요. 초기화하지 않는 한 이 기기에 계속 남습니다.</p>' +
+    '</div>';
+  }
+
   /* ---------------- 검색 홈 ---------------- */
   function homeHTML() {
-    return '<div class="vhead"><h2>말씀 검색</h2>' +
+    return '<div class="vhead"><h2>성경 보기</h2>' +
       '<p class="small muted">개역한글 66권 · 31,102절. “요 3:16”처럼 장절을 바로 입력해도 됩니다.</p></div>' +
+      Core.krvNote() +
       '<div class="search"><label class="field"><span aria-hidden="true">🔍</span>' +
         '<input type="search" id="bibleQ" data-live="bible-input" value="' + Core.esc(Bible.q) + '" ' +
         'placeholder="단어·구절·장절 (예: 사랑, 시 23:1)" aria-label="성경 검색" autocomplete="off"></label>' +
@@ -259,7 +282,8 @@
     } else {
       body +=
         '<div class="sect"><h2>성경 찾아보기</h2><span class="more">' + (Bible.data ? '66권' : '준비 중') + '</span></div>' +
-        bookBrowserHTML() +
+        readProgressHTML() +
+        '<div style="margin-top:12px">' + bookBrowserHTML() + '</div>' +
         '<div class="sect"><h2>암송 구절에서 찾기</h2><span class="more">' + (A.verses ? A.verses.length + '개' : '') + '</span></div>' +
         '<div class="vlist">' + (A.verses || []).slice(0, 5).map(function (v) {
           return '<a class="vitem" href="#/memo/' + encodeURIComponent(v.id) + '"><span class="vitem__top">' +
@@ -302,7 +326,8 @@
     var b = Bible.data && Bible.data.books[idx];
     if (!b) return '<div class="empty">책을 찾지 못했어요. <a href="#/bible">검색으로</a></div>';
     var chs = b.chapters.map(function (_, i) {
-      return '<button data-act="bible-chap" data-b="' + idx + '" data-c="' + (i + 1) + '">' + (i + 1) + '</button>';
+      var on = Core.read.isRead(idx, i + 1);
+      return '<button' + (on ? ' class="is-read"' : '') + ' data-act="bible-chap" data-b="' + idx + '" data-c="' + (i + 1) + '">' + (on ? '✓' : '') + (i + 1) + '</button>';
     }).join('');
     return '<div class="row" style="margin-bottom:8px"><button class="iconbtn" data-act="bible-home" aria-label="검색으로">←</button>' +
       '<div><div class="vitem__ref">' + Core.esc(b.name) + '</div>' +
@@ -319,6 +344,8 @@
     var prevCh = ci > 1 ? ci - 1 : null;
     var nextCh = ci < b.chapters.length ? ci + 1 : null;
     var prevBook = (ci === 1 && bi > 0) ? bi - 1 : null;
+    var readOn = Core.read.isRead(bi, ci);
+    var rs = Core.read.stats();
 
     var verses = ch.map(function (t, i) {
       return '<div class="rverse" id="v' + (i + 1) + '">' +
@@ -330,8 +357,14 @@
       '<div style="flex:1 1 auto"><div class="vitem__ref">' + Core.esc(b.name + ' ' + ci + '장') + '</div>' +
       '<div class="tiny muted">개역한글 · ' + ch.length + '절</div></div>' +
       '<span class="tiny muted">' + (bi < 39 ? '구약' : '신약') + '</span></div>' +
+      '<div class="krvbar">본문: <b>개역한글(1961)</b> · <b>개역개정 아님</b></div>' +
       '<div class="reader">' + verses + '</div>' +
-      '<div class="row" style="gap:8px;margin-top:18px;justify-content:space-between">' +
+      '<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">' +
+        '<button class="btn ' + (readOn ? 'btn--primary' : 'btn--ghost') + ' btn--sm" data-act="bible-done" data-b="' + bi + '" data-c="' + ci + '">' +
+          (readOn ? '✓ 읽음 완료 (취소)' : '✓ 이 장 읽음 완료') + '</button>' +
+        '<span class="tiny muted" id="readMeta">통독 ' + rs.read + '/' + rs.total + ' · 연속 ' + rs.streak + '일</span>' +
+      '</div>' +
+      '<div class="row" style="gap:8px;margin-top:10px;justify-content:space-between">' +
         (prevCh ? '<a class="btn btn--ghost btn--sm" href="#/bible/read/' + bi + '/' + prevCh + '">← ' + prevCh + '장</a>'
           : (prevBook !== null ? '<a class="btn btn--ghost btn--sm" href="#/bible/read/' + prevBook + '/' + Bible.data.books[prevBook].chapters.length + '">← ' + Core.esc(bookShort(bookName(prevBook))) + ' 마지막 장</a>' : '<span></span>')) +
         (nextCh ? '<a class="btn btn--ghost btn--sm" href="#/bible/read/' + bi + '/' + nextCh + '">' + nextCh + '장 →</a>'
@@ -403,6 +436,19 @@
   Actions['bible-load'] = function () { load(); window.App.render(); };
   Actions['bible-test'] = function (el) { Bible.test = el.getAttribute('data-v'); window.App.render(); };
   Actions['bible-book'] = function (el) { Core.go('#/bible/book/' + el.getAttribute('data-i')); };
+  Actions['bible-done'] = function (el) {
+    var bi = Number(el.getAttribute('data-b')), ci = Number(el.getAttribute('data-c'));
+    var on = Core.read.toggle(bi, ci);
+    el.textContent = on ? '✓ 읽음 완료 (취소)' : '✓ 이 장 읽음 완료';
+    el.classList.toggle('btn--primary', on);
+    el.classList.toggle('btn--ghost', !on);
+    var meta = document.getElementById('readMeta');
+    if (meta) {
+      var s = Core.read.stats();
+      meta.textContent = '통독 ' + s.read + '/' + s.total + ' · 연속 ' + s.streak + '일';
+    }
+    Core.toast(on ? '이 장을 읽음으로 기록했어요. (' + chapterLabel(bi + ':' + ci) + ')' : '읽음 표시를 취소했어요.');
+  };
   Actions['bible-chap'] = function (el) {
     Core.go('#/bible/read/' + el.getAttribute('data-b') + '/' + el.getAttribute('data-c'));
   };

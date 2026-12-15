@@ -73,15 +73,117 @@
       Core.store.setJSON('ms.days', days);
     }
   };
-  Core.streak = function () {
-    var days = Core.store.getJSON('ms.days', []);
-    if (!days.length) return 0;
+  Core.streakOf = function (days) {
+    if (!days || !days.length) return 0;
     var set = {}, i;
     for (i = 0; i < days.length; i++) set[days[i]] = 1;
     var d = new Date(), n = 0;
     if (!set[Core.todayKey(d)]) d.setDate(d.getDate() - 1);
     while (set[Core.todayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
     return n;
+  };
+  Core.streak = function () {
+    return Core.streakOf(Core.store.getJSON('ms.days', []));
+  };
+
+  /* ---------------- 오늘의 말씀 (날짜 기준 + 다른 말씀 보기) ---------------- */
+  Core.dayOfYear = function (d) {
+    d = d || new Date();
+    var start = new Date(d.getFullYear(), 0, 0);
+    return Math.floor((d - start) / 86400000);
+  };
+  Core.todayOffset = function () {
+    var st = Core.store.getJSON('ms.today.offset', null);
+    var key = Core.todayKey();
+    if (!st || st.d !== key || typeof st.n !== 'number') st = { d: key, n: 0 };
+    return st;
+  };
+  Core.setTodayOffset = function (n) {
+    Core.store.setJSON('ms.today.offset', { d: Core.todayKey(), n: n });
+  };
+  Core.todayVerse = function () {
+    var vs = (A.verses || []);
+    if (!vs.length) return null;
+    var n = Core.todayOffset().n;
+    var i = ((Core.dayOfYear() + n) % vs.length + vs.length) % vs.length;
+    return vs[i];
+  };
+  Core.shiftTodayVerse = function (delta) {
+    var vs = (A.verses || []);
+    if (!vs.length) return null;
+    Core.setTodayOffset(Core.todayOffset().n + (delta || 1));
+    return Core.todayVerse();
+  };
+
+  /* ---------------- 본문 표기 (개역한글 · 개역개정 아님) ---------------- */
+  Core.KRV = '개역한글(1961)';
+  Core.krvBadge = function (extra) {
+    return '<span class="krvbadge' + (extra ? ' ' + extra : '') + '">개역한글판 · 개역개정 아님</span>';
+  };
+  Core.krvNote = function () {
+    return '<div class="krvbar">본문은 저작권이 끝난 <b>개역한글(1961)</b>입니다 · <b>개역개정이 아닙니다</b></div>';
+  };
+
+  /* ---------------- 통독 기록 (읽은 장 · 연속 읽기 일수) ---------------- */
+  var READ_KEY = 'ms.read.chapters';
+  var READ_DAYS = 'ms.read.days';
+  var TOTAL_CHAPTERS = 1189;   /* 개역한글 66권 전체 장 수 */
+  function readKey(b, c) { return b + ':' + c; }
+  Core.read = {
+    total: TOTAL_CHAPTERS,
+    list: function () {
+      var l = Core.store.getJSON(READ_KEY, []);
+      return Object.prototype.toString.call(l) === '[object Array]' ? l : [];
+    },
+    isRead: function (b, c) { return Core.read.list().indexOf(readKey(b, c)) !== -1; },
+    /* 읽음 표시를 켜거나 끈다 → 지금 읽은 상태를 돌려준다 */
+    toggle: function (b, c) {
+      var l = Core.read.list(), k = readKey(b, c), i = l.indexOf(k), on;
+      if (i === -1) { l.push(k); on = true; } else { l.splice(i, 1); on = false; }
+      Core.store.setJSON(READ_KEY, l);
+      if (on) Core.read.markDay();
+      return on;
+    },
+    markDay: function () {
+      var days = Core.store.getJSON(READ_DAYS, []);
+      var t = Core.todayKey();
+      if (days[days.length - 1] !== t) {
+        days.push(t);
+        if (days.length > 400) days = days.slice(-400);
+        Core.store.setJSON(READ_DAYS, days);
+      }
+    },
+    isTodayRead: function () {
+      var days = Core.store.getJSON(READ_DAYS, []);
+      return days.indexOf(Core.todayKey()) !== -1;
+    },
+    stats: function () {
+      var l = Core.read.list();
+      var days = Core.store.getJSON(READ_DAYS, []);
+      return {
+        read: l.length,
+        total: TOTAL_CHAPTERS,
+        pct: Math.min(100, Math.round(l.length / TOTAL_CHAPTERS * 1000) / 10),
+        streak: Core.streakOf(days),
+        today: Core.read.isTodayRead(),
+        last: l.length ? l[l.length - 1] : ''
+      };
+    }
+  };
+
+  /* ---------------- 글자 크기 ---------------- */
+  var FONT_STEPS = ['normal', 'lg', 'xl'];
+  Core.fontStep = function () {
+    var v = Core.store.getStr('ms.font', 'normal');
+    return FONT_STEPS.indexOf(v) === -1 ? 'normal' : v;
+  };
+  Core.applyFont = function (v) {
+    var step = FONT_STEPS.indexOf(v) === -1 ? Core.fontStep() : v;
+    try { document.documentElement.setAttribute('data-fs', step); } catch (e) {}
+  };
+  Core.setFontStep = function (v) {
+    Core.store.setStr('ms.font', v);
+    Core.applyFont(v);
   };
 
   /* ---------------- 알림 / 시트 ---------------- */

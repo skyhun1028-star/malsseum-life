@@ -1,5 +1,5 @@
 /* ==========================================================================
-   암송 트레이너 — 읽기 · 빈칸 · 초성 · 통암송(노래방 + 마이크 채점)
+   암송 트레이너 — 읽기 · 빈칸 · 초성 · 통암송(성우 낭독 노래방)
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,12 +15,9 @@
      · 성우 음성이 없거나 소리를 껐을 때는 이 배율로 자막이 넘어간다. */
   var SPEED_BASE_MS = 900;
   var SPEEDS = { slow: 0.75, normal: 1, fast: 1.25 };
-  var RAP_VOICE_BOOST = 1.18;   /* 랩 버전: 성우 목소리를 살짝 리듬 타게 */
-  var RAP_BEAT_VOLUME = 0.3;    /* 목소리를 덮지 않을 만큼만 */
-  var BEAT_SRC = 'audio/rap_beat.mp3';
 
   var Memo = window.Memo = { filter: 'all', only: 'all', step: 1, puz: null,
-    speed: 'normal', mode: 'read', sound: true };
+    speed: 'normal', sound: true };
 
   function verses() { return A.verses || []; }
   function verseById(id) {
@@ -175,10 +172,6 @@
             (Memo.sound ? '🔇 소리 끄기' : '🔊 소리 켜기') + '</button>' +
         '</div>' +
         '<div class="kara__ctrl">' +
-          '<span class="seg" role="group" aria-label="읽기 방식">' +
-            '<button data-act="kara-mode" data-v="read"' + (Memo.mode === 'read' ? ' class="is-on"' : '') + '>🎙️ 일반 낭독</button>' +
-            '<button data-act="kara-mode" data-v="rap"' + (Memo.mode === 'rap' ? ' class="is-on"' : '') + '>🎧 랩 버전</button>' +
-          '</span>' +
           '<span class="seg" role="group" aria-label="속도">' +
             '<button data-act="kara-speed" data-v="slow"' + (Memo.speed === 'slow' ? ' class="is-on"' : '') + '>느리게 0.75x</button>' +
             '<button data-act="kara-speed" data-v="normal"' + (Memo.speed === 'normal' ? ' class="is-on"' : '') + '>보통 1.0x</button>' +
@@ -186,13 +179,9 @@
           '</span>' +
         '</div>' +
         '<p class="tiny muted" id="karaHint" style="text-align:center;margin-top:8px">' +
-          (Memo.mode === 'rap'
-            ? '비트 위에 리듬을 타고 읽어요. 성우 목소리가 살짝 빨라집니다.'
-            : '성우 목소리에 맞춰 자막이 넘어가요. 소리를 끄면 자막만 여유롭게 진행됩니다.') +
+          '성우 목소리에 맞춰 자막이 넘어가요. 소리를 끄면 자막만 여유롭게 진행됩니다.' +
         '</p>' +
-        '<div class="mic" id="micBox"><i class="mic__dot"></i><span id="micMsg">마이크 채점을 켜면 읽는 말을 듣고 점수를 매겨 드려요.</span></div>' +
         '<div class="row" style="gap:8px;margin-top:10px">' +
-          '<button class="btn btn--ghost btn--sm" data-act="kara-mic" data-id="' + Core.esc(v.id) + '">🎙 마이크 채점 시작</button>' +
           '<button class="btn btn--ghost btn--sm" data-act="memo-done" data-id="' + Core.esc(v.id) + '">다 외웠어요</button>' +
         '</div>' +
       '</div>' +
@@ -200,7 +189,7 @@
   }
 
   function detailHTML(id) {
-    stopKara();   /* 화면이 다시 그려지면 재생 중이던 성우 음성·비트도 멈춘다 */
+    stopKara();   /* 화면이 다시 그려지면 재생 중이던 성우 음성도 멈춘다 */
     var v = verseById(id);
     if (!v) return '<div class="empty">구절을 찾지 못했어요. <a href="#/memo">목록으로</a></div>';
     var st = Memo.step || stepOf(v.id);
@@ -248,12 +237,10 @@
   /* ---------------- 노래방 엔진 ----------------
      · 성우 낭독 mp3(audio/verses/vNNN.mp3)를 재생하며 자막 하이라이트를 audio.currentTime/duration 에 맞춘다.
      · 소리를 껐거나 음성 파일을 못 쓰면 예전처럼 타이머로 자막만 진행한다(속도 버튼 배율 적용).
-     · 랩 버전은 붐뱁 비트(audio/rap_beat.mp3)를 0.3 볼륨으로 깔고 목소리를 1.18배로 올린다.
      · iOS Safari는 탭(클릭) 처리 안에서 play()를 불러야 소리가 난다 → 시작은 항상 버튼 클릭에서 출발한다. */
   var Kara = window.Kara = {
     timer: null, idx: -1, running: false, verse: null, words: [],
-    recognition: null, transcript: '', micOn: false, micPaused: false,
-    voice: null, beat: null, raf: null, watch: null, synced: false
+    voice: null, raf: null, watch: null, synced: false
   };
 
   function karaEls() {
@@ -262,18 +249,13 @@
       count: document.getElementById('karaCount'),
       bar: document.getElementById('karaBar'),
       box: document.getElementById('kara'),
-      result: document.getElementById('karaResult'),
-      micBox: document.getElementById('micBox'),
-      micMsg: document.getElementById('micMsg')
+      result: document.getElementById('karaResult')
     };
   }
 
   function karaRoot() { return document.getElementById('kara'); }
 
   function speedFactor() { return SPEEDS[Memo.speed] || SPEEDS.normal; }
-
-  /* 성우 목소리 재생 배율 — 랩 버전은 살짝 빠르게 */
-  function voiceRate() { return speedFactor() * (Memo.mode === 'rap' ? RAP_VOICE_BOOST : 1); }
 
   /* 소리가 없을 때 어절 하나가 머무는 시간(ms) */
   function wordMs() { return Math.round(SPEED_BASE_MS / speedFactor()); }
@@ -309,28 +291,6 @@
     if (btn) btn.textContent = Memo.sound ? '🔇 소리 끄기' : '🔊 소리 켜기';
   }
 
-  function beatOn() {
-    if (!Memo.sound || Memo.mode !== 'rap' || !Kara.running) return;
-    if (!Kara.beat) {
-      try {
-        Kara.beat = new Audio(BEAT_SRC);
-        Kara.beat.loop = true;
-        Kara.beat.preload = 'auto';
-      } catch (e) { Kara.beat = null; }
-    }
-    if (!Kara.beat) return;
-    Kara.beat.volume = RAP_BEAT_VOLUME;
-    try {
-      var p = Kara.beat.play();
-      if (p && p.catch) p.catch(function () {});
-    } catch (e) {}
-  }
-
-  function beatOff() {
-    if (!Kara.beat) return;
-    try { Kara.beat.pause(); } catch (e) {}
-  }
-
   function stopAudio() {
     clearTimeout(Kara.watch);
     Kara.watch = null;
@@ -341,7 +301,6 @@
     if (Kara.voice) {
       try { Kara.voice.onended = null; Kara.voice.pause(); } catch (e) {}
     }
-    beatOff();
     Kara.synced = false;
   }
 
@@ -351,7 +310,6 @@
     Kara.running = false;
     Kara.idx = -1;
     stopAudio();
-    stopMic();
   }
 
   function paintWords(upTo) {
@@ -450,14 +408,13 @@
     try {
       a.pause();
       a.src = src;
-      a.playbackRate = voiceRate();
+      a.playbackRate = speedFactor();
       /* iOS Safari: 이 함수는 반드시 버튼 클릭 처리 중에 불린다 */
       var pr = a.play();
       if (pr && pr.catch) pr.catch(function () { if (Kara.running) startTimer(); });
     } catch (e) {
       return false;
     }
-    if (Memo.mode === 'rap') beatOn();
     watchSync();
     return true;
   }
@@ -473,13 +430,11 @@
     Kara.acc = null;
     Kara.running = true;
     Kara.idx = -1;
-    Kara.transcript = '';
     var els = karaEls();
     if (els.stage) els.stage.hidden = false;
     if (els.count) els.count.hidden = true;
     if (els.result) els.result.innerHTML = '';
     setPlayLabel(true);
-    if (Kara.micOn) startMic();
     /* 탭 이벤트 안에서 곧바로 성우 음성을 재생한다(모바일 자동재생 차단 회피) */
     if (Memo.sound && startAudio(v, 0)) return;
     startTimer();
@@ -494,131 +449,10 @@
     var els = karaEls();
     if (els.bar) els.bar.style.width = '100%';
     setPlayLabel(false);
-    stopMic();
-    if (Kara.micOn && Kara.transcript) {
-      showScore(scoreOf(Kara.verse.text, Kara.transcript), Kara.transcript);
-    } else if (Kara.micOn) {
-      if (els.result) els.result.innerHTML = '<div class="notice notice--warn">음성을 듣지 못했어요. 마이크 권한과 주변 소음을 확인하고 다시 시도해 보세요.</div>';
-    } else {
-      if (els.result) els.result.innerHTML = '<div class="notice">따라 읽기 완료! 스스로 외웠다면 아래 <b>다 외웠어요</b>를 눌러 주세요.</div>';
-    }
-  }
-
-  function normalize(s) {
-    return String(s || '').toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
-  }
-
-  function levenshtein(a, b) {
-    if (a === b) return 0;
-    if (!a.length) return b.length;
-    if (!b.length) return a.length;
-    var prev = [], cur = [], i, j;
-    for (j = 0; j <= b.length; j++) prev[j] = j;
-    for (i = 1; i <= a.length; i++) {
-      cur[0] = i;
-      for (j = 1; j <= b.length; j++) {
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
-      }
-      for (j = 0; j <= b.length; j++) prev[j] = cur[j];
-    }
-    return prev[b.length];
-  }
-
-  function scoreOf(target, heard) {
-    var t = normalize(target), h = normalize(heard);
-    if (!h) return 0;
-    var dist = levenshtein(t, h);
-    var charSim = Math.max(0, 1 - dist / Math.max(t.length, h.length, 1));
-    var tw = target.split(/\s+/).map(normalize).filter(Boolean);
-    var hw = heard.split(/\s+/).map(normalize).filter(Boolean);
-    var hit = 0;
-    tw.forEach(function (w) {
-      for (var i = 0; i < hw.length; i++) {
-        if (hw[i] && (hw[i].indexOf(w) !== -1 || w.indexOf(hw[i]) !== -1) && hw[i].length >= 1) { hit++; hw[i] = ''; break; }
-      }
-    });
-    var cover = tw.length ? hit / tw.length : 0;
-    return Math.max(0, Math.min(100, Math.round(100 * (0.55 * charSim + 0.45 * cover))));
-  }
-
-  function gradeOf(s) {
-    if (s >= 95) return '완벽해요! 말씀이 입에 붙었어요 🏆';
-    if (s >= 85) return '훌륭해요! 거의 다 외웠어요 🌟';
-    if (s >= 70) return '좋아요. 한 번만 더 읽으면 완벽해요 🌿';
-    if (s >= 50) return '조금 더 천천히, 또박또박 읽어 보세요 🌱';
-    return '다시 도전해 볼까요? 자막을 보며 한 번 더 읽어요 📖';
-  }
-
-  function showScore(score, heard) {
-    var els = karaEls();
-    if (!els.result) return;
-    els.result.innerHTML = '<div class="scorecard"><b>' + score + '</b><span style="font-size:14px">점</span>' +
-      '<div class="grade">' + gradeOf(score) + '</div>' +
-      '<p class="heard">들은 말: ' + Core.esc(Core.preview(heard, 120)) + '</p>' +
-      '<div class="row" style="gap:8px;margin-top:12px">' +
-        '<button class="btn btn--primary btn--sm" style="flex:1" data-act="kara-again">다시 하기</button>' +
-        (score >= 70 ? '<button class="btn btn--ghost btn--sm" style="flex:1" data-act="memo-done" data-id="' + Core.esc(Kara.verse.id) + '">암송 완료로 저장</button>' : '') +
-      '</div></div>';
-    if (score >= 70) {
-      touchStep(Kara.verse.id, 4);
-    }
+    if (els.result) els.result.innerHTML = '<div class="notice">따라 읽기 완료! 스스로 외웠다면 아래 <b>다 외웠어요</b>를 눌러 주세요.</div>';
   }
 
   window.addEventListener('hashchange', function () { stopKara(); });
-
-  /* ---------------- 음성 인식 ---------------- */
-  function SR() {
-    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  }
-
-  function startMic() {
-    var R = SR();
-    var els = karaEls();
-    if (!R) {
-      if (els.micBox) {
-        els.micBox.classList.remove('is-live');
-        if (els.micMsg) els.micMsg.textContent = '이 브라우저는 음성 인식을 지원하지 않아요. 자막을 따라 읽는 모드로 진행합니다.';
-      }
-      return;
-    }
-    stopMic();
-    try {
-      var rec = new R();
-      rec.lang = 'ko-KR';
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
-      rec.onresult = function (ev) {
-        var out = '';
-        for (var i = 0; i < ev.results.length; i++) out += ev.results[i][0].transcript + ' ';
-        Kara.transcript = out.trim();
-        if (els.micMsg) els.micMsg.textContent = '듣는 중: ' + Core.preview(Kara.transcript, 60);
-      };
-      rec.onerror = function (ev) {
-        if (els.micBox) els.micBox.classList.remove('is-live');
-        if (els.micMsg) els.micMsg.textContent = ev.error === 'not-allowed'
-          ? '마이크 권한이 꺼져 있어요. 브라우저 설정에서 마이크를 허용해 주세요.'
-          : '음성 인식이 중단됐어요. 자막을 따라 읽어도 좋아요.';
-      };
-      rec.onend = function () { Kara.recognition = null; };
-      rec.start();
-      Kara.recognition = rec;
-      Kara.micOn = true;
-      if (els.micBox) els.micBox.classList.add('is-live');
-      if (els.micMsg) els.micMsg.textContent = '듣고 있어요. 구절을 소리 내어 읽어 보세요.';
-    } catch (e) {
-      if (els.micMsg) els.micMsg.textContent = '마이크를 켜지 못했어요. 자막을 따라 읽어 주세요.';
-    }
-  }
-
-  function stopMic() {
-    if (Kara.recognition) {
-      try { Kara.recognition.stop(); } catch (e) {}
-      Kara.recognition = null;
-    }
-    var els = karaEls();
-    if (els.micBox) els.micBox.classList.remove('is-live');
-  }
 
   /* ---------------- 라우트 ---------------- */
   Views.memo = function (parts) {
@@ -714,7 +548,6 @@
       Kara.timer = null;
       Kara.running = false;
       stopAudio();
-      stopMic();
       setPlayLabel(false);
       Core.toast('잠시 멈췄어요.');
       return;
@@ -727,34 +560,13 @@
     var els = karaEls();
     if (els.bar) els.bar.style.width = '0%';
     if (els.result) els.result.innerHTML = '';
-    if (els.micMsg) els.micMsg.textContent = '마이크 채점을 켜면 읽는 말을 듣고 점수를 매겨 드려요.';
   };
   /* 속도 버튼 — 재생 중이면 성우 목소리 playbackRate도 함께 바뀐다(자막과 목소리가 같이 느려짐) */
   Actions['kara-speed'] = function (el) {
     Memo.speed = el.getAttribute('data-v') || 'normal';
     markSeg('kara-speed', Memo.speed);
     if (Kara.voice && Kara.running && Kara.synced) {
-      try { Kara.voice.playbackRate = voiceRate(); } catch (e) {}
-    }
-  };
-
-  /* 읽기 방식 — 일반 낭독 / 랩 버전(비트 + 살짝 빠른 목소리) */
-  Actions['kara-mode'] = function (el) {
-    Memo.mode = el.getAttribute('data-v') === 'rap' ? 'rap' : 'read';
-    markSeg('kara-mode', Memo.mode);
-    var hint = document.getElementById('karaHint');
-    if (hint) {
-      hint.textContent = Memo.mode === 'rap'
-        ? '비트 위에 리듬을 타고 읽어요. 성우 목소리가 살짝 빨라집니다.'
-        : '성우 목소리에 맞춰 자막이 넘어가요. 소리를 끄면 자막만 여유롭게 진행됩니다.';
-    }
-    if (!Kara.running) return;
-    if (Memo.mode === 'rap') {
-      if (Kara.voice && Kara.synced) { try { Kara.voice.playbackRate = voiceRate(); } catch (e) {} }
-      beatOn();
-    } else {
-      beatOff();
-      if (Kara.voice && Kara.synced) { try { Kara.voice.playbackRate = voiceRate(); } catch (e) {} }
+      try { Kara.voice.playbackRate = speedFactor(); } catch (e) {}
     }
   };
 
@@ -762,7 +574,6 @@
   Actions['kara-sound'] = function () {
     Memo.sound = !Memo.sound;
     updateSound();
-    if (!Memo.sound) beatOff();
     if (!Kara.running) return;
     if (Memo.sound) {
       var n = Kara.words.length || 1;
@@ -773,44 +584,13 @@
     }
     startTimer();
   };
-  Actions['kara-mic'] = function () {
-    if (Kara.recognition) {
-      stopMic();
-      var v = Kara.verse || verseById(Core.parseRoute().parts[0]);
-      if (v && Kara.transcript) showScore(scoreOf(v.text, Kara.transcript), Kara.transcript);
-      else Core.toast('아직 들은 말이 없어요. 구절을 소리 내어 읽어 보세요.');
-      return;
-    }
-    if (!SR()) {
-      Core.toast('이 브라우저는 음성 인식을 지원하지 않아요. 자막 따라 읽기를 이용해 주세요.');
-      return;
-    }
-    Kara.micOn = true;
-    Kara.transcript = '';
-    if (!Kara.verse) Kara.verse = verseById(Core.parseRoute().parts[0]);
-    if (Memo.sound) {
-      /* 마이크가 성우 목소리를 듣고 점수를 주지 않도록 소리를 끈다 */
-      Memo.sound = false;
-      updateSound();
-      beatOff();
-      if (Kara.running) startTimer();
-      Core.toast('채점하는 동안에는 소리를 꺼 두었어요.');
-    }
-    startMic();
-    Core.toast('마이크를 켰어요. 구절을 소리 내어 읽어 보세요.');
-  };
   Actions['kara-again'] = function () {
     Actions['kara-reset']();
     startKara();
   };
 
   /* 홈에서 오늘의 말씀으로 바로 이동 */
-  function todayVerse() {
-    var vs = verses();
-    if (!vs.length) return null;
-    var d = new Date(), start = new Date(d.getFullYear(), 0, 0);
-    return vs[Math.floor((d - start) / 86400000) % vs.length];
-  }
+  function todayVerse() { return Core.todayVerse(); }
   Actions['home-sing'] = function () {
     var v = todayVerse();
     if (!v) return;

@@ -129,6 +129,9 @@ ul,ol{margin:0;padding:0;list-style:none}
   background:radial-gradient(circle,rgba(162,117,31,.18),rgba(0,0,0,0) 68%);z-index:0;pointer-events:none}
 .hero>*{position:relative;z-index:1}
 .hero__kicker{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+.hero__top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hero__krv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.linkbtn{font-size:11.5px;font-weight:700;color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
 .hero__text{font-family:var(--serif);font-size:19px;line-height:1.75;margin:10px 0 8px;letter-spacing:-.01em}
 .hero__ref{font-size:12.5px;color:var(--ink-2);font-weight:650}
 .hero__acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
@@ -143,6 +146,42 @@ ul,ol{margin:0;padding:0;list-style:none}
 .qcard span{font-size:20px}
 .qcard b{font-size:13.5px;font-weight:700}
 .qcard small{font-size:11px;color:var(--ink-3);line-height:1.35}
+
+/* ---------- 통독 진도 · 본문 표기 ---------- */
+.krvbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:11px;font-weight:700;background:var(--sage-soft);color:var(--sage);border:1px solid transparent;white-space:nowrap}
+.krvbar{display:block;margin:10px 0 12px;padding:9px 12px;border-radius:12px;text-align:center;
+  background:var(--paper-2);border:1px solid var(--line);font-size:11.5px;line-height:1.55;color:var(--ink-2)}
+.krvbar b{color:var(--gold);font-weight:750}
+.krvbar--top{margin:10px 0 4px}
+.chapgrid button.is-read{background:var(--sage-soft);border-color:var(--sage);color:var(--sage)}
+
+/* ---------- 첫 화면 바로가기 ---------- */
+.startlist{display:grid;gap:9px}
+.start{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;
+  border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-2);color:var(--ink)}
+.start:active{transform:scale(.995)}
+.start__ic{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:var(--gold-soft);color:var(--gold);font-size:20px;font-weight:750}
+.start__body{flex:1 1 auto;min-width:0;display:block}
+.start__body b{display:block;font-size:15px;font-weight:750}
+.start__body small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.4}
+.start__go{flex:0 0 auto;color:var(--ink-3);font-size:15px}
+.stats.stats--4{grid-template-columns:repeat(2,1fr)}
+@media (min-width:560px){ .stats.stats--4{grid-template-columns:repeat(4,1fr)} }
+@media (min-width:900px){ .startlist{grid-template-columns:repeat(2,1fr)} }
+
+/* ---------- 글자 크기 시트 · 말씀 카드 미리보기 ---------- */
+.fontopts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.fontopt{display:grid;gap:2px;justify-items:center;padding:12px 8px;border-radius:14px;
+  border:1px solid var(--line);background:var(--paper-2);text-align:center}
+.fontopt b{font-family:var(--serif);color:var(--ink-2);line-height:1.15}
+.fontopt span{font-size:12.5px;font-weight:700}
+.fontopt small{font-size:10.5px;color:var(--ink-3)}
+.fontopt.is-on{border-color:var(--gold);background:var(--gold-soft)}
+.fontopt.is-on b{color:var(--gold)}
+.cardpreview{display:block;width:100%;max-width:320px;margin:12px auto 0;border-radius:16px;
+  border:1px solid var(--line);box-shadow:var(--shadow)}
 
 /* ---------- badges / chips ---------- */
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
@@ -249,19 +288,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .seg{display:inline-flex;background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{padding:7px 11px;border-radius:999px;font-size:12px;font-weight:650;color:var(--ink-2)}
 .seg button.is-on{background:var(--card);color:var(--ink);box-shadow:var(--shadow-2)}
-/* 노래방 조작부: 속도·읽기 방식 버튼이 좁은 화면에서도 한 줄에 들어가도록 */
+/* 노래방 조작부: 속도 버튼이 좁은 화면에서도 한 줄에 들어가도록 */
 .kara .seg{flex-wrap:wrap;max-width:100%}
 .kara .seg button{padding:6px 9px;font-size:11.5px}
-.mic{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);margin-top:10px;
-  padding:10px 12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line)}
-.mic.is-live{border-color:var(--seal);color:var(--seal)}
-.mic__dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
-.mic.is-live .mic__dot{background:var(--seal);animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.25}}
-.scorecard{text-align:center;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:14px}
-.scorecard b{font-family:var(--mono);font-size:38px;line-height:1}
-.scorecard .grade{font-size:13px;font-weight:700;color:var(--gold);margin-top:4px}
-.heard{font-size:12px;color:var(--ink-2);background:var(--paper-2);border-radius:10px;padding:9px 11px;margin-top:10px;max-height:90px;overflow:auto}
 
 /* ---------- search ---------- */
 .search{display:flex;gap:8px;align-items:center}
@@ -375,3 +404,28 @@ ul,ol{margin:0;padding:0;list-style:none}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
 }
+
+/* ---------- 글자 크기 조절 (가 / 가+) ----------
+   html[data-fs] 값을 바꾸면 --fs 배율이 바뀌고, 읽는 글자들이 함께 커진다. */
+:root{--fs:1}
+html[data-fs="lg"]{--fs:1.14}
+html[data-fs="xl"]{--fs:1.3}
+body{font-size:calc(15px*var(--fs))}
+.hero__text,.vtext,.blankbox{font-size:calc(19px*var(--fs))}
+.kara__text{font-size:calc(23px*var(--fs))}
+.question{font-size:calc(18.5px*var(--fs))}
+.fb__verse,.opt{font-size:calc(14.5px*var(--fs))}
+.rverse .t{font-size:calc(16px*var(--fs))}
+.hit__text,.vitem__text,.wordchip{font-size:calc(14px*var(--fs))}
+.slot{font-size:calc(15px*var(--fs));height:auto;min-height:calc(34px*var(--fs))}
+.btn{font-size:calc(14px*var(--fs))}
+.btn--sm,.chip,.stepp{font-size:calc(12.5px*var(--fs))}
+.small{font-size:calc(12px*var(--fs))}
+.tiny{font-size:calc(11px*var(--fs))}
+.vitem__ref,.hit__ref,.hero__ref,.krvbar{font-size:calc(12.5px*var(--fs))}
+.krvbadge{font-size:calc(11px*var(--fs))}
+.sect h2,.level__body h3,.start__body b,.hitem__body b{font-size:calc(15px*var(--fs))}
+.qcard small,.level__body p,.start__body small{font-size:calc(11.5px*var(--fs))}
+.bookgrid button,.chapgrid button{font-size:calc(12.5px*var(--fs))}
+.tabbar a{font-size:calc(11px*var(--fs))}
+.field input{font-size:calc(15px*var(--fs))}

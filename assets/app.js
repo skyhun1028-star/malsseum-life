@@ -1,5 +1,7 @@
 /* ==========================================================================
-   말씀생활 · 앱 셸 (라우터 · 홈 화면 · 하단 탭)
+   말씀생활 · 앱 셸 (라우터 · 첫 화면 · 하단 탭 · 글자 크기)
+   첫 화면은 오늘의 말씀 · 성경 보기 · 퀴즈/암송 세 가지에 집중하고,
+   찬송가와 교회 지도는 '더보기'로 보낸다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -11,13 +13,18 @@
   var current = 'home';
 
   var TABS = [
-    { id: 'home', href: '#/', icon: '🏠', label: '홈' },
-    { id: 'quiz', href: '#/quiz', icon: '📖', label: '퀴즈' },
+    { id: 'home', href: '#/', icon: '🕊️', label: '오늘' },
+    { id: 'bible', href: '#/bible', icon: '📖', label: '성경' },
+    { id: 'quiz', href: '#/quiz', icon: '❓', label: '퀴즈' },
     { id: 'memo', href: '#/memo', icon: '🎤', label: '암송' },
-    { id: 'bible', href: '#/bible', icon: '🔍', label: '검색' },
-    { id: 'hymns', href: '#/hymns', icon: '🎵', label: '찬송' },
-    { id: 'map', href: '#/map', icon: '⛪', label: '지도' }
+    { id: 'more', href: '#/more', icon: '⋯', label: '더보기' }
   ];
+
+  /* 어느 화면이 어느 탭을 켤지 — 찬송가·지도·소개는 '더보기' 아래로 묶는다 */
+  var TAB_FOR = {
+    home: 'home', bible: 'bible', quiz: 'quiz', memo: 'memo',
+    more: 'more', hymns: 'more', map: 'more', about: 'more'
+  };
 
   function tabbarHTML() {
     return TABS.map(function (t) {
@@ -47,20 +54,13 @@
     }
     appEl.innerHTML = out.html;
     if (out.mount) { try { out.mount(); } catch (e2) { if (window.console) console.error(e2); } }
-    setTab(r.name === 'home' ? 'home' : r.name);
+    setTab(TAB_FOR[r.name] || 'home');
     document.title = (out.title ? out.title + ' · ' : '') + '말씀생활';
     try { window.scrollTo(0, 0); } catch (e) { /* 구형·특수 환경 */ }
     Core.closeSheet();
   }
 
-  /* ---------------- 홈 ---------------- */
-  function dayIndex(n) {
-    var d = new Date();
-    var start = new Date(d.getFullYear(), 0, 0);
-    var doy = Math.floor((d - start) / 86400000);
-    return ((doy % n) + n) % n;
-  }
-
+  /* ---------------- 기록 요약 ---------------- */
   function quizSummary() {
     var levels = (A.quiz || []);
     var sum = 0, cnt = 0, plays = 0;
@@ -82,70 +82,116 @@
     return { done: done, total: vs.length };
   }
 
+  /* ---------------- 글자 크기 ---------------- */
+  var FONT_STEPS = [
+    { v: 'normal', t: '보통', s: '지금 크기', px: 15 },
+    { v: 'lg', t: '크게', s: '한 단계 크게', px: 18 },
+    { v: 'xl', t: '아주 크게', s: '어르신께 편안하게', px: 21 }
+  ];
+
+  function fontSheetHTML() {
+    var cur = Core.fontStep();
+    return '<h3 style="font-size:16px">글자 크기</h3>' +
+      '<p class="small muted" style="margin-top:4px">고른 크기는 이 기기에 저장돼요.</p>' +
+      '<div class="fontopts">' +
+        FONT_STEPS.map(function (f) {
+          return '<button class="fontopt' + (f.v === cur ? ' is-on' : '') + '" data-act="font-set" data-v="' + f.v + '">' +
+            '<b style="font-size:' + f.px + 'px">가</b>' +
+            '<span>' + f.t + '</span><small>' + f.s + '</small></button>';
+        }).join('') +
+      '</div>';
+  }
+
+  /* ---------------- 첫 화면 ---------------- */
+  function startCard(href, icon, title, sub) {
+    return '<a class="start" href="' + href + '">' +
+      '<span class="start__ic" aria-hidden="true">' + icon + '</span>' +
+      '<span class="start__body"><b>' + Core.esc(title) + '</b><small>' + Core.esc(sub) + '</small></span>' +
+      '<span class="start__go" aria-hidden="true">→</span></a>';
+  }
+
   Views.home = function () {
     var vs = (A.verses || []);
-    var v = vs.length ? vs[dayIndex(vs.length)] : null;
+    var v = Core.todayVerse();
     var q = quizSummary();
     var m = memoSummary();
-    var st = Core.streak();
+    var rd = Core.read.stats();
+    var offset = Core.todayOffset().n;
     var ch = (A.churches && A.churches.items) || [];
-    var denoms = [];
-    ch.forEach(function (c) {
-      if (denoms.indexOf(c.denominationShort) === -1) denoms.push(c.denominationShort);
-    });
-    var denomCount = denoms.length;
 
     var hero = v ? (
-      '<section class="hero">' +
-        '<div class="hero__kicker">오늘의 말씀 · ' + Core.esc(Core.todayLabel()) + '</div>' +
+      '<section class="hero" aria-label="오늘의 말씀">' +
+        '<div class="hero__top">' +
+          '<div class="hero__kicker">오늘의 말씀 · ' + Core.esc(Core.todayLabel()) + '</div>' +
+          '<button class="iconbtn iconbtn--sm" data-act="home-next" aria-label="다른 말씀 보기" title="다른 말씀 보기">↻</button>' +
+        '</div>' +
         '<p class="hero__text">' + Core.esc(v.text) + '</p>' +
         '<div class="hero__ref">' + Core.esc(v.ref) + '</div>' +
+        '<div class="hero__krv">' + Core.krvBadge() + (offset ? ' <button class="linkbtn" data-act="home-today">오늘의 말씀으로</button>' : '') + '</div>' +
         '<div class="hero__acts">' +
           '<button class="btn btn--primary btn--sm" data-act="home-sing">🎤 노래방으로 외우기</button>' +
           '<button class="btn btn--ghost btn--sm" data-act="home-blank">빈칸 채우기</button>' +
-          '<a class="btn btn--ghost btn--sm" href="#/memo/' + encodeURIComponent(v.id) + '">전체 보기</a>' +
+        '</div>' +
+        '<div class="hero__acts">' +
+          '<button class="btn btn--ghost btn--sm" data-act="verse-save">🖼 말씀 카드 저장</button>' +
+          '<button class="btn btn--ghost btn--sm" data-act="verse-share">📤 공유하기</button>' +
+          '<a class="btn btn--ghost btn--sm" href="#/memo/' + encodeURIComponent(v.id) + '">암송 전체 보기</a>' +
         '</div>' +
       '</section>'
     ) : '<div class="empty">말씀을 불러오지 못했어요.</div>';
 
-    var quick = [
-      { icon: '📖', t: '말씀 퀴즈', s: '4단계 · ' + ((A.quiz || []).reduce(function (n, l) { return n + l.questions.length; }, 0)) + '문제', href: '#/quiz' },
-      { icon: '🎤', t: '암송 트레이너', s: '읽기 → 빈칸 → 초성 → 통암송', href: '#/memo' },
-      { icon: '🔍', t: '말씀 검색', s: '개역한글 전체 66권', href: '#/bible' },
-      { icon: '🎵', t: '찬송가', s: '목록 · 공식 영상 검색', href: '#/hymns' },
-      { icon: '⛪', t: '교회 지도', s: '천안 서북구 ' + ch.length + '곳', href: '#/map' },
-      { icon: '🎯', t: '오늘의 목표', s: '한 구절 통암송', href: '#/memo' }
-    ];
-
     return {
-      title: '홈',
+      title: '오늘의 말씀',
       html:
         hero +
         '<div class="sect"><h2>바로 시작</h2><span class="more">' + Core.esc(Core.greeting()) + '</span></div>' +
-        '<div class="quick">' +
-          quick.map(function (k) {
-            return '<a class="qcard" href="' + k.href + '"><span aria-hidden="true">' + k.icon + '</span><b>' +
-              Core.esc(k.t) + '</b><small>' + Core.esc(k.s) + '</small></a>';
-          }).join('') +
+        '<div class="startlist">' +
+          startCard('#/bible', '📖', '성경 보기', '개역한글 66권 · 검색하고 통독하기') +
+          startCard('#/quiz', '❓', '말씀 퀴즈', '4단계 · ' + ((A.quiz || []).reduce(function (n, l) { return n + l.questions.length; }, 0)) + '문제') +
+          startCard('#/memo', '🎤', '암송 트레이너', '읽기 → 빈칸 → 초성 → 통암송') +
         '</div>' +
         '<div class="sect"><h2>나의 기록</h2><span class="more">이 기기에 저장됩니다</span></div>' +
-        '<div class="stats">' +
-          '<div class="stat"><b>' + q.avg + '<span style="font-size:12px">%</span></b><small>퀴즈 평균</small></div>' +
+        '<div class="stats stats--4">' +
           '<div class="stat"><b>' + m.done + '<span style="font-size:12px">/' + m.total + '</span></b><small>암송 완료</small></div>' +
-          '<div class="stat"><b>' + st + '<span style="font-size:12px">일</span></b><small>연속 기록</small></div>' +
+          '<div class="stat"><b>' + rd.read + '<span style="font-size:12px">/' + rd.total + '</span></b><small>통독한 장</small></div>' +
+          '<div class="stat"><b>' + rd.streak + '<span style="font-size:12px">일</span></b><small>연속 읽기</small></div>' +
+          '<div class="stat"><b>' + q.avg + '<span style="font-size:12px">%</span></b><small>퀴즈 평균</small></div>' +
         '</div>' +
         Core.ad('home-mid') +
-        '<div class="sect"><h2>천안 서북구 교회 지도</h2><a class="more" href="#/map">전체 보기 →</a></div>' +
-        '<a class="churchcard" href="#/map" style="text-decoration:none">' +
-          '<div class="spread"><h3 style="font-size:15px">정통 교단 교회 ' + ch.length + '곳</h3>' +
-          '<span class="badge badge--sage">' + denomCount + '개 교단</span></div>' +
-          '<p class="small muted">' + Core.esc(denoms.join('·')) + ' 교단과 예배 시간을 한눈에. 맛집 지도처럼 태그로 골라 보세요.</p>' +
-          '<div class="row row--wrap">' +
-            (A.churches ? A.churches.tags.slice(0, 4).map(function (t) {
-              return '<span class="badge badge--line">#' + Core.esc(t.label) + '</span>';
-            }).join('') : '') +
-          '</div>' +
-        '</a>'
+        '<div class="sect"><h2>더보기</h2><a class="more" href="#/more">전체 보기 →</a></div>' +
+        '<div class="row row--wrap" style="gap:7px">' +
+          '<a class="chip" href="#/hymns">🎵 찬송가 34곡</a>' +
+          '<a class="chip" href="#/map">⛪ 천안 교회 지도 ' + ch.length + '곳</a>' +
+          '<a class="chip" href="#/more">⋯ 더보기</a>' +
+        '</div>' +
+        Core.ad('home-bottom')
+    };
+  };
+
+  /* ---------------- 더보기 ---------------- */
+  Views.more = function () {
+    var ch = (A.churches && A.churches.items) || [];
+    return {
+      title: '더보기',
+      html:
+        '<div class="vhead"><h2>더보기</h2><p class="small muted">찬송가와 교회 지도, 앱 설정이에요.</p></div>' +
+        '<div class="startlist">' +
+          startCard('#/hymns', '🎵', '찬송가', '34곡 목록 · 공식 영상으로 듣기') +
+          startCard('#/map', '⛪', '천안 서북구 교회 지도', '정통 교단 교회 ' + ch.length + '곳 · 예배 시간') +
+        '</div>' +
+        '<div class="sect"><h2>앱 설정</h2></div>' +
+        '<div class="startlist">' +
+          '<button class="start" data-act="font-sheet">' +
+            '<span class="start__ic" aria-hidden="true">가</span>' +
+            '<span class="start__body"><b>글자 크기</b><small>보통 · 크게 · 아주 크게</small></span>' +
+            '<span class="start__go" aria-hidden="true">›</span></button>' +
+          startCard('#/about', 'ⓘ', '앱 소개', '기능 · 저작권 · 교회 지도 기준') +
+          '<a class="start" href="privacy.html">' +
+            '<span class="start__ic" aria-hidden="true">🔒</span>' +
+            '<span class="start__body"><b>개인정보처리방침</b><small>기록은 이 기기에만 저장됩니다</small></span>' +
+            '<span class="start__go" aria-hidden="true">›</span></a>' +
+        '</div>' +
+        '<div class="krvbar" style="margin-top:18px">이 앱의 성경 본문은 <b>개역한글(1961)</b>입니다 · <b>개역개정이 아닙니다</b></div>'
     };
   };
 
@@ -153,29 +199,111 @@
     return {
       title: '앱 소개',
       html:
-        '<div class="vhead"><h2>말씀생활</h2><p class="small muted">말씀을 외우고, 노래하고, 찾고, 잇는 하루</p></div>' +
+        '<div class="vhead"><h2>말씀생활</h2><p class="small muted">말씀을 외우고, 찾고, 잇는 하루</p></div>' +
         '<div class="card stack">' +
           '<h3 style="font-size:15px">무엇을 할 수 있나요</h3>' +
-          '<p class="small muted">· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수)<br>' +
-          '· 노래방 자막 암송 — 성우 낭독(66구절 전체)과 랩 버전, 마이크 채점(지원 브라우저)<br>' +
-          '· 개역한글 전체 66권 검색과 읽기<br>· 찬송가 목록과 공식 영상 검색<br>' +
-          '· 천안 서북구 정통 교단 교회 지도</p>' +
+          '<p class="small muted">· 오늘의 말씀 — 날짜에 맞춘 구절, 말씀 카드 이미지 저장·공유<br>' +
+          '· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수)<br>' +
+          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 66구절, 속도 조절)<br>' +
+          '· 개역한글 전체 66권 검색·읽기, 통독 체크와 연속 읽기 기록<br>' +
+          '· 글자 크기 조절(보통·크게·아주 크게)<br>' +
+          '· 찬송가 34곡 목록과 공식 영상 검색, 천안 서북구 정통 교단 교회 지도</p>' +
           '<div class="divider"></div>' +
-          '<h3 style="font-size:15px">저작권</h3>' +
-          '<p class="small muted">성경 본문은 저작권이 만료된 개역한글(1961)을 사용합니다. 개역개정·새번역 등은 대한성서공회의 저작물이라 넣지 않았습니다. 찬송가 가사도 저작권 보호 대상이므로 수록하지 않고 공식 영상으로 연결합니다.</p>' +
+          '<h3 style="font-size:15px">성경 본문</h3>' +
+          '<p class="small muted">이 앱은 저작권이 만료된 <b>개역한글(1961)</b>을 사용합니다. <b>개역개정이 아닙니다.</b> 개역개정·새번역 등은 대한성서공회의 저작물이라 넣지 않았습니다. 찬송가 가사도 저작권 보호 대상이므로 수록하지 않고 공식 영상으로 연결합니다.</p>' +
           '<div class="divider"></div>' +
           '<h3 style="font-size:15px">교회 지도</h3>' +
           '<p class="small muted">한국 교회협의회·한국기독교총연합회에 속한 정통 교단 소속 교회만 수록합니다. 이단·사이비로 규정된 단체와 교단이 확인되지 않은 곳은 넣지 않습니다. 카드마다 교단과 출처, 확인일을 표시합니다.</p>' +
+          '<div class="divider"></div>' +
+          '<h3 style="font-size:15px">기록</h3>' +
+          '<p class="small muted">퀴즈 점수·암송 단계·통독 기록·글자 크기는 이 기기(브라우저)에만 저장되고 서버로 보내지 않습니다.</p>' +
         '</div>' +
         '<div class="sect"><h2>문의</h2></div>' +
         '<p class="small muted">의견이나 정정할 정보가 있으면 알려 주세요. 교회 정보는 확인되는 대로 고칩니다.</p>'
     };
   };
 
+  /* ---------------- 오늘의 말씀 카드 ---------------- */
+  function cardCanvas() {
+    var cv = document.getElementById('verseCardCanvas');
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.id = 'verseCardCanvas';
+      cv.hidden = true;
+      cv.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cv);
+    }
+    return cv;
+  }
+
+  function drawTodayCard() {
+    var v = Core.todayVerse();
+    if (!v || !window.VerseCard) return null;
+    var cv = cardCanvas();
+    return window.VerseCard.draw(cv, v, Core.todayLabel()) ? cv : null;
+  }
+
+  Actions['verse-save'] = function () {
+    var v = Core.todayVerse();
+    if (!v) return;
+    var cv = drawTodayCard();
+    if (!cv) { Core.toast('이 브라우저에서는 카드 이미지를 만들 수 없어요.'); return; }
+    var url = '';
+    try { url = cv.toDataURL('image/png'); } catch (e) { url = ''; }
+    Core.sheet(
+      '<h3 style="font-size:16px">오늘의 말씀 카드</h3>' +
+      '<p class="small muted" style="margin-top:4px">이미지를 길게 눌러 ‘사진에 저장’하거나, 아래 버튼으로 내려받으세요.</p>' +
+      (url ? '<img class="cardpreview" src="' + url + '" alt="오늘의 말씀 카드 미리보기">' : '<div class="empty">미리보기를 만들지 못했어요. 아래 버튼으로 저장해 보세요.</div>') +
+      '<div class="row" style="gap:8px;margin-top:12px">' +
+        '<button class="btn btn--primary" style="flex:1" data-act="verse-download">이미지 저장</button>' +
+        '<button class="btn btn--ghost" data-act="sheet-close">닫기</button>' +
+      '</div>'
+    );
+  };
+
+  Actions['verse-download'] = function () {
+    var cv = drawTodayCard();
+    if (!cv || !window.VerseCard) { Core.toast('이 브라우저에서는 저장할 수 없어요.'); return; }
+    window.VerseCard.download(cv, function (ok) {
+      Core.toast(ok ? '말씀 카드 PNG를 저장했어요. (다운로드·사진 앱 확인)' : '저장을 시작하지 못했어요. 이미지를 길게 눌러 저장해 주세요.');
+    });
+  };
+
+  Actions['verse-share'] = function () {
+    var v = Core.todayVerse();
+    if (!v) return;
+    var cv = drawTodayCard();
+    if (!window.VerseCard) { Core.toast('이 브라우저에서는 공유할 수 없어요.'); return; }
+    window.VerseCard.share(cv, v, function (res) {
+      if (res === 'copied') Core.toast('공유 문구를 복사했어요. 원하는 곳에 붙여넣어 주세요.');
+      else if (res === 'failed') Core.toast('공유를 시작하지 못했어요. 화면을 길게 눌러 복사해 주세요.');
+    });
+  };
+
+  Actions['home-next'] = function () {
+    Core.shiftTodayVerse(1);
+    window.App.render();
+    Core.toast('다른 말씀을 보여 드려요.');
+  };
+  Actions['home-today'] = function () {
+    Core.setTodayOffset(0);
+    window.App.render();
+    Core.toast('오늘의 말씀으로 돌아왔어요.');
+  };
+
+  Actions['font-sheet'] = function () { Core.sheet(fontSheetHTML()); };
+  Actions['font-set'] = function (el) {
+    Core.setFontStep(el.getAttribute('data-v'));
+    Core.closeSheet();
+    window.App.render();
+    Core.toast('글자 크기를 바꿨어요.');
+  };
+
   /* ---------------- 시작 ---------------- */
   function boot() {
     appEl = document.getElementById('app');
     navEl = document.getElementById('tabbar');
+    Core.applyFont();
     navEl.innerHTML = tabbarHTML();
     window.addEventListener('hashchange', render);
     render();
