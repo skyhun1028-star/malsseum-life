@@ -123,8 +123,18 @@
     return { book: bi, chapter: Number(m[2]), verse: Number(m[3]), to: m[4] ? Number(m[4]) : null };
   }
 
+  /* 66권 본문 준비 — 여러 곳(성경 보기·무한 랜덤 퀴즈·무작위 암송)이 같은 다운로드를 나눠 쓴다.
+     기다리는 콜백은 모두 모아 두었다가 한 번에 알린다(부르는 쪽이 여러 개여도 요청은 한 번). */
+  var waiters = [];
+  function notify(okStatus) {
+    var list = waiters;
+    waiters = [];
+    list.forEach(function (fn) { try { fn(okStatus); } catch (e) {} });
+  }
+
   function load(cb) {
     if (Bible.data) { if (cb) cb(true); return; }
+    if (cb) waiters.push(cb);
     if (Bible.loading) return;
     Bible.loading = true;
     Bible.error = null;
@@ -136,16 +146,18 @@
       .then(function (d) {
         Bible.data = d;
         Bible.loading = false;
-        if (cb) cb(true);
+        notify(true);
         window.App.render();
       })
       .catch(function (err) {
         Bible.loading = false;
         Bible.error = String(err && err.message || err);
-        if (cb) cb(false);
+        notify(false);
         window.App.render();
       });
   }
+  Bible.load = load;
+  Bible.hasData = function () { return !!Bible.data; };
 
   function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 

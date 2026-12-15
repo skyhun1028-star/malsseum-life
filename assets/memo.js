@@ -16,26 +16,170 @@
   var SPEED_BASE_MS = 900;
   var SPEEDS = { slow: 0.75, normal: 1, fast: 1.25 };
 
+  /* 무작위 뽑기 구절의 라우트 id. 뽑은 구절은 기기에 저장하지 않고 이 화면 안에서만 산다. */
+  var RAND_ID = 'rand';
+
   var Memo = window.Memo = { filter: 'all', only: 'all', step: 1, puz: null,
-    speed: 'normal', sound: true };
+    speed: 'normal', sound: true,
+    rand: null, randStep: 1, randLoading: false };
 
   function verses() { return A.verses || []; }
+  function isRandom(id) { return id === RAND_ID; }
   function verseById(id) {
+    if (isRandom(id)) return Memo.rand;
     var out = null;
     verses().forEach(function (v) { if (v.id === id) out = v; });
     return out;
   }
-  function stepOf(id) { return Core.store.getNum('ms.memo.step.' + id, 1); }
-  function isDone(id) { return Core.store.getNum('ms.memo.done.' + id, 0) >= 4; }
+  function stepOf(id) {
+    if (isRandom(id)) return Memo.randStep || 1;
+    return Core.store.getNum('ms.memo.step.' + id, 1);
+  }
+  function isDone(id) {
+    if (isRandom(id)) return false;    /* 무작위 구절은 기록에 쌓지 않는다 */
+    return Core.store.getNum('ms.memo.done.' + id, 0) >= 4;
+  }
   function touchStep(id, n) {
+    if (isRandom(id)) {
+      if (n > (Memo.randStep || 1)) Memo.randStep = n;
+      Core.markDay();
+      return;
+    }
     var cur = stepOf(id);
     if (n > cur) Core.store.setStr('ms.memo.step.' + id, n);
     Core.markDay();
   }
   function complete(id) {
+    if (isRandom(id)) { Memo.randStep = 4; Core.markDay(); return; }
     Core.store.setStr('ms.memo.step.' + id, 4);
     Core.store.setStr('ms.memo.done.' + id, 4);
     Core.markDay();
+  }
+
+  /* ---------------- 무작위 구절 뽑기 (개역한글 66권) ---------------- */
+  function bibleData() {
+    return (window.Bible && window.Bible.data) ? window.Bible.data : null;
+  }
+  function ensureBible(cb) {
+    if (bibleData()) { cb(true); return; }
+    if (window.Bible && window.Bible.load) { window.Bible.load(cb); return; }
+    cb(false);
+  }
+
+  var RAND_STOP = {};
+  ('그리고 그러나 그러므로 이러하므로 이는 그것 너희 우리 자기 이런 저런 하시니라 하시되 것이요 있는 모두 모든 하나 같이 하여 어느 그가 내가 네가 우리가 저가 저희 ' +
+   '여호와께서 여호와의 여호와가 여호와는 여호와를 하나님이 하나님께서 하나님의 예수께서 예수님이 이스라엘 사람들이 사람에게 저희가 저희에게 너희가 너희에게 이르시되 가라사대 말씀하시되').split(' ')
+    .forEach(function (w) { if (w) RAND_STOP[w] = 1; });
+  var RAND_NUM = /^[일이삼사오육칠팔구십백천만억조]{2,}(째|번|명|개|년|월|일|달|리|척|자|배|사람|이|가|을|를|에|의|도|와|과|로)?$/;
+  var RAND_VERB_END = /(니라|리라|로다|도다|더라|하니|하시|하며|하고|하되|하여|하였|하리|되니|되었|되리|으니|으며|으되|으리|시니|시되|이니|이라|리요|으라|하라|한다|이다)$/;
+
+  function coreOf(w) { return String(w || '').replace(/[^가-힣]/g, ''); }
+
+  /* 암송하기 좋은 길이(22~85자)의 구절에서, 빈칸으로 쓸 어절을 고른다 */
+  function pickBlankWords(text) {
+    var toks = String(text || '').split(/\s+/);
+    var need = toks.length <= 3 ? 1 : (toks.length <= 7 ? 2 : 3);
+    var cand = [];
+    for (var i = 0; i < toks.length; i++) {
+      var w = toks[i], c = coreOf(w);
+      if (c.length < 2 || c.length > 5 || w.length > 7 || RAND_STOP[w]) continue;
+      if (RAND_NUM.test(w) || RAND_VERB_END.test(c)) continue;
+      var same = 0;
+      for (var j = 0; j < toks.length; j++) { if (toks[j] === w) same++; }
+      if (same !== 1) continue;
+      cand.push({ i: i, w: w, score: c.length });
+    }
+    cand.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    var chosen = [];
+    for (var k = 0; k < cand.length && chosen.length < need; k++) {
+      var far = true;
+      for (var m = 0; m < chosen.length; m++) {
+        if (Math.abs(chosen[m].i - cand[k].i) <= 1) { far = false; break; }
+      }
+      if (far) chosen.push(cand[k]);
+    }
+    chosen.sort(function (a, b) { return a.i - b.i; });
+    return chosen.map(function (c) { return c.w; });
+  }
+
+  var RAND_POOL = null;
+  function randPool() {
+    if (RAND_POOL) return RAND_POOL;
+    var data = bibleData();
+    if (!data) return null;
+    var out = [];
+    data.books.forEach(function (bk, bi) {
+      (bk.chapters || []).forEach(function (chs, ci) {
+        (chs || []).forEach(function (raw, vi) {
+          var t = String(raw || '').replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+          if (t.length < 22 || t.length > 85) return;
+          var toks = t.split(/\s+/);
+          if (toks.length < 4) return;
+          if ((t.match(/아들/g) || []).length >= 2) return;   /* 족보 */
+          if ((t.match(/[0-9]/g) || []).length > 3) return;   /* 수치 나열 */
+          if (toks.some(function (w) { return RAND_NUM.test(w); })) return;  /* 칠 세·사십 년 같은 수 */
+          var last = toks[toks.length - 1];
+          if (!/(니라|리라|로다|하라|더라|하니|시니|되|이라|하며|하고)$/.test(last)) return;
+          out.push({ bi: bi, ci: ci + 1, vi: vi + 1, text: t });
+        });
+      });
+    });
+    RAND_POOL = out;
+    return out;
+  }
+
+  function refOf(it) {
+    var data = bibleData();
+    var name = data && data.books[it.bi] ? data.books[it.bi].name : '';
+    return name + ' ' + it.ci + ':' + it.vi;
+  }
+
+  /* 무작위 구절 하나 — 성우 mp3가 없는 구절이라 noAudio 로 표시한다 */
+  function pickRandomVerse() {
+    var p = randPool();
+    var data = bibleData();
+    if (!p || !p.length || !data) return null;
+    var guard = 0;
+    while (guard++ < 300) {
+      var it = p[Math.floor(Math.random() * p.length)];
+      var ref = refOf(it);
+      if (Memo.rand && Memo.rand.ref === ref) continue;
+      var blanks = pickBlankWords(it.text);
+      if (!blanks.length) continue;
+      var bookName = data.books[it.bi].name;
+      /* 뽑힌 구절이 이미 담아 둔 66구절이면 그 구절의 성우 낭독·빈칸을 그대로 쓴다 */
+      var curated = null;
+      verses().forEach(function (x) {
+        if (!curated && x.book === bookName && x.chapter === it.ci && x.verse === it.vi) curated = x;
+      });
+      if (curated) {
+        return {
+          id: RAND_ID, ref: ref, abbr: curated.abbr || '', book: bookName,
+          chapter: it.ci, verse: it.vi, theme: '무작위',
+          text: curated.text, blanks: (curated.blanks && curated.blanks.length) ? curated.blanks : blanks,
+          audio: curated.audio || '', noAudio: !curated.audio, random: true
+        };
+      }
+      return {
+        id: RAND_ID, ref: ref, abbr: '', book: bookName,
+        chapter: it.ci, verse: it.vi, theme: '무작위',
+        text: it.text, blanks: blanks, audio: '', noAudio: true, random: true
+      };
+    }
+    return null;
+  }
+
+  function drawRand() {
+    var v = pickRandomVerse();
+    if (!v) { Core.toast('구절을 뽑지 못했어요. 다시 시도해 주세요.'); return false; }
+    Memo.rand = v;
+    Memo.randStep = 1;
+    Memo.puz = null;
+    Memo.step = 1;
+    Core.go('#/memo/' + RAND_ID);
+    if (Core.parseRoute().name === 'memo') window.App.render();
+    Core.toast('무작위 구절을 뽑았어요. ' + v.ref);
+    return true;
   }
 
   function chosung(str) {
@@ -82,13 +226,20 @@
 
     return '' +
       '<div class="vhead"><h2>암송 트레이너</h2><p class="small muted">읽고, 빈칸을 채우고, 초성만 보고, 마지막엔 노래방처럼 외워요.</p></div>' +
-      '<div class="stats" style="margin-bottom:12px">' +
+      '<button class="start start--rand" data-act="memo-rand">' +
+        '<span class="start__ic" aria-hidden="true">🔀</span>' +
+        '<span class="start__body"><b>무작위 구절 암송 뽑기</b>' +
+          '<small>성경 66권에서 바로 뽑아 읽기 → 빈칸 → 초성 → 통암송 · 매번 새 구절</small></span>' +
+        '<span class="start__go" aria-hidden="true">→</span></button>' +
+      (Memo.randLoading ? '<div class="loading"><i class="spinner"></i>성경 66권에서 구절을 뽑는 중이에요…</div>' : '') +
+      '<div class="stats" style="margin:12px 0">' +
         '<div class="stat"><b>' + done + '<span style="font-size:12px">/' + all.length + '</span></b><small>통암송 완료</small></div>' +
         '<div class="stat"><b>' + Core.streak() + '<span style="font-size:12px">일</span></b><small>연속 기록</small></div>' +
         '<div class="stat"><b>' + all.length + '</b><small>암송 구절</small></div>' +
       '</div>' +
       '<div class="chips">' + chips + '</div>' +
-      '<div class="row" style="gap:6px;margin:4px 0 12px">' +
+      '<div class="sect"><h2>66구절 목록</h2><span class="more">성우 낭독 mp3</span></div>' +
+      '<div class="row" style="gap:6px;margin:4px 0 12px">' + 
         '<button class="chip' + (Memo.only === 'all' ? ' is-on' : '') + '" data-act="memo-only" data-v="all">전체</button>' +
         '<button class="chip' + (Memo.only === 'todo' ? ' is-on' : '') + '" data-act="memo-only" data-v="todo">외우는 중</button>' +
         '<button class="chip' + (Memo.only === 'done' ? ' is-on' : '') + '" data-act="memo-only" data-v="done">완료</button>' +
@@ -158,6 +309,7 @@
 
   function reciteHTML(v) {
     var done = isDone(v.id);
+    var silent = !!v.noAudio;   /* 무작위 뽑기 구절: 성우 mp3 가 없어 자막 따라 읽기로 진행 */
     return '' +
       (done ? '<div class="notice">✅ 이 구절은 통암송을 마쳤어요. 다시 해도 기록은 그대로 남습니다.</div>' : '') +
       '<div id="kara" class="kara" data-verse="' + Core.esc(v.id) + '">' +
@@ -168,8 +320,9 @@
         '<div class="kara__ctrl">' +
           '<button class="btn btn--primary" data-act="kara-toggle" data-id="' + Core.esc(v.id) + '">▶ 시작</button>' +
           '<button class="btn btn--ghost btn--sm" data-act="kara-reset">처음부터</button>' +
-          '<button class="btn btn--ghost btn--sm" id="karaSound" data-act="kara-sound">' +
-            (Memo.sound ? '🔇 소리 끄기' : '🔊 소리 켜기') + '</button>' +
+          (silent ? '' :
+            '<button class="btn btn--ghost btn--sm" id="karaSound" data-act="kara-sound">' +
+              (Memo.sound ? '🔇 소리 끄기' : '🔊 소리 켜기') + '</button>') +
         '</div>' +
         '<div class="kara__ctrl">' +
           '<span class="seg" role="group" aria-label="속도">' +
@@ -179,10 +332,13 @@
           '</span>' +
         '</div>' +
         '<p class="tiny muted" id="karaHint" style="text-align:center;margin-top:8px">' +
-          '성우 목소리에 맞춰 자막이 넘어가요. 소리를 끄면 자막만 여유롭게 진행됩니다.' +
+          (silent
+            ? '무작위 뽑기 구절은 자막 따라 읽기로 진행됩니다(성우 음성 없음). 속도를 골라 또박또박 소리 내어 읽어 보세요.'
+            : '성우 목소리에 맞춰 자막이 넘어가요. 소리를 끄면 자막만 여유롭게 진행됩니다.') +
         '</p>' +
         '<div class="row" style="gap:8px;margin-top:10px">' +
           '<button class="btn btn--ghost btn--sm" data-act="memo-done" data-id="' + Core.esc(v.id) + '">다 외웠어요</button>' +
+          (silent ? '<button class="btn btn--ghost btn--sm" data-act="memo-rand">🔀 다른 구절 뽑기</button>' : '') +
         '</div>' +
       '</div>' +
       '<div id="karaResult"></div>';
@@ -191,12 +347,16 @@
   function detailHTML(id) {
     stopKara();   /* 화면이 다시 그려지면 재생 중이던 성우 음성도 멈춘다 */
     var v = verseById(id);
+    if (isRandom(id) && !v) {
+      return '<div class="empty">아직 뽑은 구절이 없어요. <a href="#/memo">암송 목록에서 무작위 뽑기</a>를 눌러 주세요.</div>';
+    }
     if (!v) return '<div class="empty">구절을 찾지 못했어요. <a href="#/memo">목록으로</a></div>';
+    var rand = !!v.random;
     var st = Memo.step || stepOf(v.id);
     var all = verses();
     var idx = all.map(function (x) { return x.id; }).indexOf(id);
-    var prev = idx > 0 ? all[idx - 1] : null;
-    var next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
+    var prev = (!rand && idx > 0) ? all[idx - 1] : null;
+    var next = (!rand && idx >= 0 && idx < all.length - 1) ? all[idx + 1] : null;
 
     var stepNames = ['읽기', '빈칸', '초성', '통암송'];
     var tabs = stepNames.map(function (label, i) {
@@ -222,7 +382,8 @@
       '<div class="row" style="margin-bottom:8px">' +
         '<button class="iconbtn" data-act="memo-back" aria-label="목록으로">←</button>' +
         '<div style="flex:1 1 auto"><div class="vitem__ref">' + Core.esc(v.ref) + '</div>' +
-        '<div class="tiny muted">' + Core.esc(v.theme) + ' · 단계 ' + st + '/4</div></div>' +
+        '<div class="tiny muted">' + Core.esc(v.theme) + ' · 단계 ' + st + '/4' + (rand ? ' · 성우 음성 없음' : '') + '</div></div>' +
+        (rand ? '<button class="btn btn--ghost btn--sm" data-act="memo-rand">🔀 다른 구절</button>' : '') +
         (isDone(v.id) ? '<span class="badge badge--sage">완료</span>' : '') +
       '</div>' +
       '<div class="steps">' + tabs + '</div>' +
@@ -379,7 +540,7 @@
 
   /* 성우 음성 재생 시작. fromRatio(0~1) 위치에서 이어 틀 수 있다. */
   function startAudio(v, fromRatio) {
-    if (!v) return false;
+    if (!v || v.noAudio) return false;   /* 무작위 뽑기 구절은 mp3 가 없다 → 자막 타이머로 */
     var a = Kara.voice;
     if (!a) {
       try {
@@ -538,8 +699,29 @@
   Actions['memo-done'] = function (el) {
     var id = el.getAttribute('data-id');
     complete(id);
-    Core.toast('암송 완료로 기록했어요. 🎉');
+    Core.toast(isRandom(id) ? '무작위 구절도 외웠어요! 다음 구절을 뽑아 보세요. 🔀' : '암송 완료로 기록했어요. 🎉');
     window.App.render();
+  };
+
+  /* 🔀 무작위 구절 암송 — 성경 66권에서 22~85자 구절을 뽑아 4단계로 연습 */
+  Actions['memo-rand'] = function () {
+    if (Memo.randLoading) return;
+    if (!bibleData()) {
+      Memo.randLoading = true;
+      Core.toast('성경 66권을 처음 한 번만 내려받아요…');
+      window.App.render();
+      ensureBible(function (ok) {
+        Memo.randLoading = false;
+        if (!ok) {
+          Core.toast('성경 본문을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+          window.App.render();
+          return;
+        }
+        drawRand();
+      });
+      return;
+    }
+    drawRand();
   };
 
   Actions['kara-toggle'] = function () {

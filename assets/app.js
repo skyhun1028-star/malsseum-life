@@ -64,7 +64,7 @@
   function quizSummary() {
     var levels = (A.quiz || []);
     var sum = 0, cnt = 0, plays = 0;
-    levels.forEach(function (l) {
+    levels.concat([{ id: 'infinite' }]).forEach(function (l) {
       var best = Core.store.getNum('ms.quiz.best.' + l.id, 0);
       var p = Core.store.getNum('ms.quiz.plays.' + l.id, 0);
       if (p > 0) { sum += best; cnt++; }
@@ -147,8 +147,8 @@
         '<div class="sect"><h2>바로 시작</h2><span class="more">' + Core.esc(Core.greeting()) + '</span></div>' +
         '<div class="startlist">' +
           startCard('#/bible', '📖', '성경 보기', '개역한글 66권 · 검색하고 통독하기') +
-          startCard('#/quiz', '❓', '말씀 퀴즈', '4단계 · ' + ((A.quiz || []).reduce(function (n, l) { return n + l.questions.length; }, 0)) + '문제') +
-          startCard('#/memo', '🎤', '암송 트레이너', '읽기 → 빈칸 → 초성 → 통암송') +
+          startCard('#/quiz', '❓', '말씀 퀴즈', '4단계 + 무한 랜덤 · ' + ((A.quiz || []).reduce(function (n, l) { return n + l.questions.length; }, 0)) + '문제') +
+          startCard('#/memo', '🎤', '암송 트레이너', '66구절 + 무한 랜덤 · 읽기→빈칸→초성→통암송') +
         '</div>' +
         '<div class="sect"><h2>나의 기록</h2><span class="more">이 기기에 저장됩니다</span></div>' +
         '<div class="stats stats--4">' +
@@ -203,8 +203,8 @@
         '<div class="card stack">' +
           '<h3 style="font-size:15px">무엇을 할 수 있나요</h3>' +
           '<p class="small muted">· 오늘의 말씀 — 날짜에 맞춘 구절, 말씀 카드 이미지 저장·공유<br>' +
-          '· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수)<br>' +
-          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 66구절, 속도 조절)<br>' +
+          '· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수) + ♾️ 무한 랜덤 퀴즈(66권에서 매번 새 10문제)<br>' +
+          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 66구절, 속도 조절) + 🔀 무작위 구절 뽑기(66권에서 새 구절)<br>' + +
           '· 개역한글 전체 66권 검색·읽기, 통독 체크와 연속 읽기 기록<br>' +
           '· 글자 크기 조절(보통·크게·아주 크게)<br>' +
           '· 찬송가 34곡 목록과 공식 영상 검색, 천안 서북구 정통 교단 교회 지도</p>' +
