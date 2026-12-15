@@ -112,7 +112,7 @@
       { icon: '📖', t: '말씀 퀴즈', s: '4단계 · ' + ((A.quiz || []).reduce(function (n, l) { return n + l.questions.length; }, 0)) + '문제', href: '#/quiz' },
       { icon: '🎤', t: '암송 트레이너', s: '읽기 → 빈칸 → 초성 → 통암송', href: '#/memo' },
       { icon: '🔍', t: '말씀 검색', s: '개역한글 전체 66권', href: '#/bible' },
-      { icon: '🎵', t: '찬송가', s: '목록 · 반주 미리듣기', href: '#/hymns' },
+      { icon: '🎵', t: '찬송가', s: '목록 · 공식 영상 검색', href: '#/hymns' },
       { icon: '⛪', t: '교회 지도', s: '천안 서북구 ' + ch.length + '곳', href: '#/map' },
       { icon: '🎯', t: '오늘의 목표', s: '한 구절 통암송', href: '#/memo' }
     ];
@@ -158,7 +158,7 @@
           '<h3 style="font-size:15px">무엇을 할 수 있나요</h3>' +
           '<p class="small muted">· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수)<br>' +
           '· 노래방 자막 암송과 마이크 채점(지원 브라우저)<br>' +
-          '· 개역한글 전체 66권 검색과 읽기<br>· 찬송가 목록과 반주 미리듣기<br>' +
+          '· 개역한글 전체 66권 검색과 읽기<br>· 찬송가 목록과 공식 영상 검색<br>' +
           '· 천안 서북구 정통 교단 교회 지도</p>' +
           '<div class="divider"></div>' +
           '<h3 style="font-size:15px">저작권</h3>' +
