@@ -26,28 +26,64 @@
     ctx.closePath();
   }
 
-  function wrapLines(ctx, text, maxW) {
-    var words = String(text || '').split(/\s+/).filter(Boolean);
-    var lines = [], cur = '', i;
-    for (i = 0; i < words.length; i++) {
-      var t = cur ? cur + ' ' + words[i] : words[i];
-      if (ctx.measureText(t).width <= maxW || !cur) { cur = t; }
-      else { lines.push(cur); cur = words[i]; }
+  /* 낱말 하나가 한 줄 폭보다 길면 글자 단위로 끊는다 */
+  function breakWord(ctx, word, maxW) {
+    var out = [], cur = '', i, t;
+    for (i = 0; i < word.length; i++) {
+      t = cur + word.charAt(i);
+      if (!cur || ctx.measureText(t).width <= maxW) cur = t;
+      else { out.push(cur); cur = word.charAt(i); }
     }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    var words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    var lines = [], cur = '';
+    function add(word) {
+      if (!cur) {
+        if (ctx.measureText(word).width <= maxW) { cur = word; return; }
+        var parts = breakWord(ctx, word, maxW);
+        var k;
+        for (k = 0; k < parts.length - 1; k++) lines.push(parts[k]);
+        cur = parts[parts.length - 1] || '';
+        return;
+      }
+      var t = cur + ' ' + word;
+      if (ctx.measureText(t).width <= maxW) { cur = t; return; }
+      lines.push(cur);
+      cur = '';
+      add(word);
+    }
+    words.forEach(add);
     if (cur) lines.push(cur);
     return lines;
   }
 
-  /* 글자 크기를 줄여 가며 정해진 줄 수 안에 담는다 */
-  function fit(ctx, text, maxW, maxLines) {
-    var size = 70;
-    for (; size >= 40; size -= 2) {
+  /* 카드 본문 배치값 — 카드 안 상하 여백이 남지 않게 글자를 최대한 키운다 */
+  var LINE_H = 1.56;      /* 줄간격(글자 크기 배수) */
+  var MAX_SIZE = 84;      /* 짧은 구절도 너무 커지지 않도록 */
+  var MIN_SIZE = 36;      /* 아주 긴 구절의 하한 */
+  var AREA_TOP = 392;     /* 본문이 들어가는 세로 구간 */
+  var AREA_BOTTOM = 1112;
+  var REF_GAP = 84;       /* 마지막 줄 ~ 장절 */
+  var REF_SIZE = 42;
+
+  /* 글자 크기를 키워 가며 폭·높이 안에 담기는 가장 큰 크기를 찾는다 */
+  function fit(ctx, text, maxW, maxH) {
+    var size, lines, lh, h;
+    for (size = MAX_SIZE; size >= MIN_SIZE; size -= 2) {
       ctx.font = '600 ' + size + 'px ' + SERIF;
-      var lines = wrapLines(ctx, text, maxW);
-      if (lines.length <= maxLines) return { size: size, lines: lines };
+      lines = wrapLines(ctx, text, maxW);
+      lh = size * LINE_H;
+      h = (lines.length - 1) * lh + size * 0.93;   /* 첫 줄 글자 위 ~ 마지막 줄 글자 아래 */
+      if (h <= maxH) return { size: size, lines: lines, lh: lh, h: h };
     }
-    ctx.font = '600 40px ' + SERIF;
-    return { size: 40, lines: wrapLines(ctx, text, maxW) };
+    ctx.font = '600 ' + MIN_SIZE + 'px ' + SERIF;
+    lines = wrapLines(ctx, text, maxW);
+    lh = MIN_SIZE * LINE_H;
+    return { size: MIN_SIZE, lines: lines, lh: lh, h: (lines.length - 1) * lh + MIN_SIZE * 0.93 };
   }
 
   function draw(canvas, verse, dateLabel) {
@@ -94,63 +130,64 @@
 
     /* 위쪽 장식 · 표제 */
     ctx.fillStyle = 'rgba(162,117,31,.85)';
-    ctx.font = '400 34px ' + SERIF;
-    ctx.fillText('✦', W / 2, 236);
+    ctx.font = '400 38px ' + SERIF;
+    ctx.fillText('✦', W / 2, 214);
 
     ctx.fillStyle = '#A2751F';
-    ctx.font = '700 30px ' + SANS;
-    ctx.fillText('오 늘 의 말 씀', W / 2, 300);
+    ctx.font = '700 34px ' + SANS;
+    ctx.fillText('오 늘 의 말 씀', W / 2, 282);
 
     if (dateLabel) {
       ctx.fillStyle = 'rgba(91,83,70,.85)';
-      ctx.font = '500 25px ' + SANS;
-      ctx.fillText(dateLabel, W / 2, 344);
+      ctx.font = '500 28px ' + SANS;
+      ctx.fillText(dateLabel, W / 2, 330);
     }
 
     ctx.strokeStyle = 'rgba(162,117,31,.35)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(W / 2 - 60, 386);
-    ctx.lineTo(W / 2 + 60, 386);
+    ctx.moveTo(W / 2 - 70, 372);
+    ctx.lineTo(W / 2 + 70, 372);
     ctx.stroke();
 
-    /* 본문 */
-    var maxW = W - 250;
-    var f = fit(ctx, verse.text, maxW, 8);
-    var lh = f.size * 1.58;
-    var blockH = f.lines.length * lh;
-    var centerY = 700;
-    var top = centerY - blockH / 2 + lh * 0.72;
+    /* 본문 — 폭·높이에 맞는 가장 큰 글자 크기로 */
+    var maxW = W - 200;
+    var capRef = REF_SIZE * 0.72;          /* 장절 글자의 실제 높이 */
+    var maxH = AREA_BOTTOM - AREA_TOP - REF_GAP - capRef;
+    var f = fit(ctx, verse.text, maxW, maxH);
+    var lh = f.lh;
+    var groupH = f.h + REF_GAP + capRef;
+    var groupTop = AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - groupH) / 2);
 
     ctx.fillStyle = '#241F18';
     ctx.font = '600 ' + f.size + 'px ' + SERIF;
+    var top = groupTop + f.size * 0.78;    /* 첫 줄 기준선 */
     f.lines.forEach(function (line, i) {
       ctx.fillText(line, W / 2, top + i * lh);
     });
 
     /* 구절 표기 */
-    var refY = top + (f.lines.length - 1) * lh + 92;
-    if (refY > 1080) refY = 1080;
+    var refY = groupTop + f.h + REF_GAP + capRef;
     ctx.fillStyle = '#A2751F';
-    ctx.font = '700 36px ' + SANS;
+    ctx.font = '700 ' + REF_SIZE + 'px ' + SANS;
     ctx.fillText(String(verse.ref || ''), W / 2, refY);
 
     /* 아래쪽 구분선 */
     ctx.strokeStyle = 'rgba(162,117,31,.22)';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(160, 1160);
-    ctx.lineTo(W - 160, 1160);
+    ctx.moveTo(150, 1146);
+    ctx.lineTo(W - 150, 1146);
     ctx.stroke();
 
     /* 본문 표기 — 개역한글(개역개정 아님)을 카드에도 분명히 */
     ctx.fillStyle = 'rgba(78,106,72,.95)';
-    ctx.font = '700 26px ' + SANS;
-    ctx.fillText('본문: 개역한글(1961) · 개역개정 아님', W / 2, 1214);
+    ctx.font = '700 31px ' + SANS;
+    ctx.fillText('본문: 개역한글(1961) · 개역개정 아님', W / 2, 1202);
 
     ctx.fillStyle = 'rgba(91,83,70,.7)';
-    ctx.font = '500 23px ' + SANS;
-    ctx.fillText('말씀생활 · 말씀을 외우고, 찾고, 잇는 하루', W / 2, 1252);
+    ctx.font = '500 26px ' + SANS;
+    ctx.fillText('말씀생활 · 말씀을 외우고, 찾고, 잇는 하루', W / 2, 1246);
 
     return true;
   }
