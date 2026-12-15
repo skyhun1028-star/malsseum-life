@@ -55,7 +55,8 @@
     appEl.innerHTML = out.html;
     if (out.mount) { try { out.mount(); } catch (e2) { if (window.console) console.error(e2); } }
     setTab(TAB_FOR[r.name] || 'home');
-    document.title = (out.title ? out.title + ' · ' : '') + '말씀생활';
+    /* 검색 결과에 쓰이는 제목 — 화면이 바뀌어도 핵심 키워드는 남긴다 */
+    document.title = (out.title ? out.title + ' · ' : '') + '말씀생활 — 개역한글 성경 퀴즈·암송';
     try { window.scrollTo(0, 0); } catch (e) { /* 구형·특수 환경 */ }
     Core.closeSheet();
   }
@@ -204,7 +205,7 @@
           '<h3 style="font-size:15px">무엇을 할 수 있나요</h3>' +
           '<p class="small muted">· 오늘의 말씀 — 날짜에 맞춘 구절, 말씀 카드 이미지 저장·공유<br>' +
           '· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수) + ♾️ 무한 랜덤 퀴즈(66권에서 매번 새 10문제)<br>' +
-          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 66구절, 속도 조절) + 🔀 무작위 구절 뽑기(66권에서 새 구절)<br>' + +
+          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 66구절, 속도 조절) + 🔀 무작위 구절 뽑기(66권에서 새 구절)<br>' +
           '· 개역한글 전체 66권 검색·읽기, 통독 체크와 연속 읽기 기록<br>' +
           '· 글자 크기 조절(보통·크게·아주 크게)<br>' +
           '· 찬송가 34곡 목록과 공식 영상 검색, 천안 서북구 정통 교단 교회 지도</p>' +

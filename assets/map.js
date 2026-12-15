@@ -94,7 +94,8 @@
   }
 
   function mapSVG(items) {
-    if (!items.length) return '<div class="empty">조건에 맞는 교회가 없어요.</div>';
+    /* 결과가 0곳이면 지도 대신 아래 목록 자리의 빈 안내 한 곳만 보여 준다(중복 안내 방지) */
+    if (!items.length) return '';
     var W = 340, H = 300, pad = 30, padBottom = 46;
     var lats = items.map(function (c) { return c.lat; });
     var lngs = items.map(function (c) { return c.lng; });
@@ -238,7 +239,7 @@
           '<button data-act="map-view" data-v="map"' + (M.view === 'map' ? ' class="is-on"' : '') + '>지도</button>' +
         '</span>' +
       '</div>' +
-      (M.view === 'map' ? mapSVG(items) : '') +
+      (M.view === 'map' && items.length ? mapSVG(items) : '') +
       '<div class="stack" style="margin-top:10px">' +
         (items.length ? items.map(cardHTML).join('') : '<div class="empty">조건에 맞는 교회가 없어요. 필터를 바꿔 보세요.</div>') +
       '</div>' +

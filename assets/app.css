@@ -239,7 +239,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .result__big{font-family:var(--mono);font-size:44px;font-weight:700;line-height:1}
 .marks{display:grid;gap:6px}
 .mark{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:8px 10px;border-radius:10px;background:var(--paper-2)}
-.mark b{flex:1 1 auto;font-weight:600}
+.mark b{flex:1 1 auto;font-weight:600;min-width:0}
+/* 문제 다시 보기의 장절(요한복음 6:21)은 큰 글씨에서도 단어 중간에서 쪼개지지 않게 */
+.mark .tiny{flex:0 0 auto;white-space:nowrap}
 .mark.ok{color:var(--ok)} .mark.no{color:var(--no)}
 
 /* ---------- verse list / memo ---------- */

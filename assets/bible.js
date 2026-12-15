@@ -258,9 +258,19 @@
 
     if (Bible.q) {
       if (ref) {
+        /* 장절을 바로 입력한 경우 — 이동 안내만 보여 주고,
+           "요 3:16"이라는 글자를 그대로 찾은 결과(0곳)는 감춘다(모순되는 안내 방지) */
+        var refLabel = bookName(ref.book) + ' ' + ref.chapter + ':' + (ref.to ? ref.verse + '-' + ref.to : ref.verse);
         body += '<div class="notice" style="margin-top:12px">' +
-          Core.esc(bookName(ref.book) + ' ' + ref.chapter + ':' + ref.verse) + ' 로 이동합니다. ' +
+          Core.esc(refLabel) + '으로 이동합니다. ' +
           '<a href="#/bible/read/' + ref.book + '/' + ref.chapter + '/' + ref.verse + '">바로 열기 →</a></div>';
+        if (Bible.loading) {
+          body += '<div class="loading"><i class="spinner"></i>성경 본문을 불러오는 중이에요…</div>';
+        }
+        if (Bible.error) {
+          body += '<div class="notice notice--warn" style="margin-top:12px">전체 성경을 불러오지 못했어요(' + Core.esc(Bible.error) + ').</div>';
+        }
+        return body;
       }
       if (!Bible.data && !Bible.loading) {
         body += '<div class="card stack" style="margin-top:12px">' +
@@ -277,8 +287,11 @@
       }
       var res = Bible.results;
       if (res) {
-        body += '<div class="qhead"><span>' + (res.full ? '전체 성경' : '담긴 구절') + '에서 ' + res.items.length + '곳' +
-          (res.items.length >= 80 ? ' (80곳까지 표시)' : '') + '</span><span class="tiny muted">' + Core.esc(Bible.q) + '</span></div>';
+        var cut = res.items.length >= 80; /* 80곳에서 잘린 경우 — 80곳이 전부라고 읽히지 않게 */
+        body += '<div class="qhead"><span>' +
+          (cut ? (res.full ? '전체 성경' : '담긴 구절') + '에서 상위 80곳 표시 · 더 구체적인 단어로 찾아보세요'
+               : (res.full ? '전체 성경' : '담긴 구절') + '에서 ' + res.items.length + '곳') +
+          '</span><span class="tiny muted">' + Core.esc(Bible.q) + '</span></div>';
         if (!res.items.length) {
           body += '<div class="empty">검색 결과가 없어요. 다른 단어로 찾아보세요.</div>';
         } else {
