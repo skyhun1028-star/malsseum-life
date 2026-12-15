@@ -24,7 +24,7 @@
 
 - 순수 HTML/CSS/JavaScript (프레임워크·빌드 도구 없음)
 - 해시 라우팅 SPA, 상대 경로만 사용 — 하위 경로(`/malsseum-life/`) 배포에서도 동작
-- PWA: `manifest.webmanifest` + 서비스워커(`sw.js`, 캐시 `malssum-life-v13`)로 오프라인 캐시, 홈 화면에 설치 가능
+- PWA: `manifest.webmanifest` + 서비스워커(`sw.js`, 캐시 `malssum-life-v15`)로 오프라인 캐시, 홈 화면에 설치 가능
 - 말씀 카드: Canvas로 1080×1350 PNG 생성, Web Share API(미지원 시 문구 복사)
 - `.nojekyll`로 Jekyll 처리 없이 파일 그대로 게시 (GitHub Pages)
 
