@@ -270,6 +270,19 @@ html[data-theme="dark"] .start__ic--blue{background:rgba(156,188,224,.13)}
   .startgrid{gap:13px}
 }
 
+/* ---------- 좁은 화면(휴대폰) 보정: 주 버튼을 한 줄씩 쌓아 글자가 잘리지 않게 ---------- */
+@media (max-width:440px){
+  .hero{padding:22px 18px 18px}
+  .hero__acts--main{grid-template-columns:1fr;gap:8px}
+  .hero__acts--sub{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .hero__acts--sub .btn{padding:0 5px;gap:5px}
+  .hero__acts--sub .btn .ic{width:15px;height:15px}
+  .appbar p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .appbar__mark{width:44px;height:44px;border-radius:14px}
+  .appbar__mark .ic{width:23px;height:23px}
+  .tabbar a .ic{width:22px;height:22px}
+}
+
 /* ---------- 통독 진도 · 본문 표기 ---------- */
 .krvbadge{
   display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;
