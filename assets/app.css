@@ -208,8 +208,8 @@ html[data-theme="dark"] .hero{
 }
 .hero>*{position:relative;z-index:2}
 .hero__orn{
-  position:absolute;right:-12px;bottom:-14px;width:210px;height:175px;z-index:0;
-  color:var(--sage-2);opacity:.5;pointer-events:none
+  position:absolute;right:-18px;bottom:-26px;width:190px;height:190px;z-index:0;
+  color:var(--sage-2);opacity:.55;pointer-events:none
 }
 html[data-theme="dark"] .hero__orn{opacity:.36;color:var(--sage)}
 .hero__top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
