@@ -54,6 +54,9 @@
     }
     appEl.innerHTML = out.html;
     if (out.mount) { try { out.mount(); } catch (e2) { if (window.console) console.error(e2); } }
+    /* 첫 화면 아래에 정적으로 담아 둔 읽을거리(묵상노트·찬송가 이야기 미리보기)는 홈 화면에서만 보인다 */
+    var homeRead = document.getElementById('home-read');
+    if (homeRead) homeRead.hidden = (r.name !== 'home');
     setTab(TAB_FOR[r.name] || 'home');
     /* 검색 결과에 쓰이는 제목 — 화면이 바뀌어도 핵심 키워드는 남긴다 */
     document.title = (out.title ? out.title + ' · ' : '') + '말씀생활 — 개역한글 성경 퀴즈·암송';
@@ -219,7 +222,12 @@
             '<span class="start__body"><b>글자 크기</b><small>보통 · 크게 · 아주 크게</small></span>' +
             '<span class="start__go" aria-hidden="true">' + Core.icon('chevron') + '</span></button>' +
           themeRowHTML() +
-          startCard('#/about', 'info', '앱 소개', '기능 · 저작권 · 교회 지도 기준') +
+          startCard('articles/index.html', 'book', '묵상노트 · 찬송가 이야기', '성경 묵상 7편 · 찬송가 배경 이야기 5편') +
+          startCard('about.html', 'info', '사이트 소개', '목적 · 개역한글 안내 · 교회 지도 기준') +
+          '<a class="start" href="guide.html">' +
+            '<span class="start__ic" aria-hidden="true">' + Core.icon('info') + '</span>' +
+            '<span class="start__body"><b>이용안내</b><small>기능 사용법 · 화면 설정 · 자주 묻는 질문</small></span>' +
+            '<span class="start__go" aria-hidden="true">' + Core.icon('chevron') + '</span></a>' +
           '<a class="start" href="privacy.html">' +
             '<span class="start__ic" aria-hidden="true">' + Core.icon('lock') + '</span>' +
             '<span class="start__body"><b>개인정보처리방침</b><small>기록은 이 기기에만 저장됩니다</small></span>' +

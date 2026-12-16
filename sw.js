@@ -1,7 +1,7 @@
 /* 말씀생활 서비스 워커 — 오프라인에서도 앱 껍데기와 담긴 구절이 열립니다.
    · 버전을 올리면 새 캐시로 교체됩니다. (CACHE 이름 변경)
    · 성경 전체 JSON(data/bible-krv.json)은 처음 검색할 때 내려받아 캐시합니다. */
-var CACHE = 'malssum-life-v23';
+var CACHE = 'malssum-life-v24';
 var CORE = [
   './',
   './index.html',
@@ -15,6 +15,12 @@ var CORE = [
   './assets/bible.js',
   './assets/hymns.js',
   './assets/map.js',
+  './assets/pages.css',
+  './assets/pages.js',
+  './about.html',
+  './guide.html',
+  './privacy.html',
+  './articles/index.html',
   './data/verses.js',
   './data/quiz.js',
   './data/hymns.js',
@@ -54,15 +60,21 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // 페이지 이동: 네트워크 우선, 실패하면 캐시된 index
+  // 페이지 이동: 네트워크 우선, 실패하면 해당 페이지 캐시 → 앱 첫 화면 순서로 보여 준다.
+  // 캐시에 './index.html' 로 덮어 쓰는 것은 앱 첫 화면(하위 경로의 루트)뿐이다.
   if (req.mode === 'navigate') {
+    var scopePath = new URL(self.registration.scope).pathname;
     e.respondWith(
       fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        if (res && res.ok && (url.pathname === scopePath || url.pathname === scopePath + 'index.html')) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        }
         return res;
       }).catch(function () {
-        return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
+        });
       })
     );
     return;

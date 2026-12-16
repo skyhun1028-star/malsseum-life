@@ -1,0 +1,143 @@
+/* ==========================================================================
+   말씀생활 · 정적 콘텐츠 페이지 스타일
+   · 사이트 소개(about.html) · 이용안내(guide.html) · 개인정보처리방침(privacy.html)
+   · 묵상노트 · 찬송가 이야기(articles/*.html) 와 첫 화면의 읽을거리 미리보기
+   · app.css 의 색·타이포 토큰을 그대로 쓰고, 수동 라이트/다크 테마를 따릅니다.
+   ========================================================================== */
+
+/* ---------- 정적 페이지 셸 (하단 탭바가 없으므로 여백을 줄인다) ---------- */
+.shell--page{padding-bottom:56px}
+@media (min-width:900px){ .shell--page{padding-bottom:84px} }
+a.appbar__mark{text-decoration:none}
+a.appbar__mark:hover{text-decoration:none}
+.appbar__mark--link:focus-visible{outline-offset:4px}
+
+/* 테마 버튼 안의 해/달 아이콘: 지금 테마에 맞는 것만 보인다 */
+html[data-theme="light"] .ico-sun{display:none}
+html[data-theme="dark"] .ico-moon{display:none}
+
+/* ---------- 위치 표시 (breadcrumb) ---------- */
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 2px 18px;
+  font-size:calc(12.5px*var(--fs));color:var(--ink-3);line-height:1.5}
+.crumb a{color:var(--ink-2);text-decoration:none}
+.crumb a:hover{text-decoration:underline;text-underline-offset:2px}
+.crumb .sep{opacity:.45}
+.crumb .here{color:var(--ink-2);font-weight:650;max-width:18em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 글 · 페이지 머리말 ---------- */
+.pagehead{padding:4px 2px 20px}
+.kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  background:var(--gold-soft);color:var(--gold);font-size:calc(11.5px*var(--fs));font-weight:750;letter-spacing:.02em}
+.kicker--sage{background:var(--sage-soft);color:var(--sage)}
+html[data-theme="dark"] .kicker{color:var(--gold-2)}
+html[data-theme="dark"] .kicker--sage{color:var(--sage)}
+.pagehead h1{font-family:var(--serif);font-size:calc(26px*var(--fs));font-weight:700;line-height:1.42;letter-spacing:-.015em;margin-top:13px}
+@media (min-width:700px){ .pagehead h1{font-size:calc(31px*var(--fs))} }
+.pagehead .deck{margin-top:11px;color:var(--ink-2);font-size:calc(15px*var(--fs));line-height:1.85}
+.article__meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:14px;color:var(--ink-3);
+  font-size:calc(12.5px*var(--fs));font-weight:600}
+.article__meta .dot{opacity:.5}
+
+/* ---------- 읽는 글(prose) ---------- */
+.prose{padding:22px 20px 24px;font-size:calc(16px*var(--fs));line-height:1.95;color:var(--ink)}
+@media (min-width:700px){ .prose{padding:28px 30px 30px} }
+.prose > :first-child{margin-top:0}
+.prose h2{font-family:var(--serif);font-size:calc(19.5px*var(--fs));font-weight:700;line-height:1.5;letter-spacing:-.01em;
+  margin:32px 0 12px;display:flex;align-items:baseline;gap:9px}
+.prose h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold-2);flex:0 0 auto;transform:translateY(-3px)}
+.prose h3{font-size:calc(16px*var(--fs));font-weight:750;line-height:1.55;margin:22px 0 6px;color:var(--ink)}
+.prose p{margin:0 0 14px}
+.prose ul,.prose ol{margin:0 0 16px;padding-left:22px;list-style:disc}
+.prose ol{list-style:decimal}
+.prose li{margin:5px 0;padding-left:2px}
+.prose li::marker{color:var(--gold-2)}
+.prose b,.prose strong{font-weight:750;color:var(--ink)}
+.prose a{color:var(--gold);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+html[data-theme="dark"] .prose a{color:var(--gold-2)}
+.prose blockquote{margin:0 0 18px;padding:17px 18px;border-radius:16px;border:1px solid var(--line);
+  border-left:4px solid var(--gold-2);background:var(--paper-2);font-family:var(--serif);
+  font-size:calc(16.5px*var(--fs));line-height:1.92;color:var(--ink)}
+.prose blockquote p{margin:0 0 7px}
+.prose blockquote p:last-of-type{margin-bottom:0}
+.prose blockquote cite{display:block;margin-top:9px;font-style:normal;font-family:var(--font);
+  font-size:calc(12.5px*var(--fs));color:var(--ink-3);font-weight:650}
+.prose .vno{color:var(--ink-3);font-size:calc(11.5px*var(--fs));font-weight:750;font-family:var(--font);margin-right:5px;vertical-align:1px}
+.prose hr{border:0;height:1px;background:var(--line-2);margin:26px 0}
+
+/* 기도문 상자 */
+.prayer{margin:26px 0 4px;padding:18px 18px 16px;border-radius:18px;border:1px solid rgba(107,138,95,.28);background:var(--sage-soft)}
+.prayer h2{margin:0 0 10px;font-size:calc(17px*var(--fs))}
+.prayer h2::before{background:var(--sage-2)}
+.prayer p{margin:0 0 9px;font-family:var(--serif);font-size:calc(15.5px*var(--fs));line-height:1.92}
+.prayer p:last-child{margin-bottom:0}
+
+/* 작은 안내 상자 */
+.notebox{margin:20px 0 0;padding:13px 15px;border-radius:14px;background:var(--paper-2);border:1px dashed var(--line);
+  font-size:calc(12.5px*var(--fs));line-height:1.78;color:var(--ink-2)}
+.note {display:block}
+
+/* 찬송가 한눈에 보기 (정의 목록) */
+.factcard{margin:0 0 8px;padding:15px 17px;border-radius:16px;border:1px solid var(--line);background:var(--card-2)}
+html[data-theme="dark"] .factcard{background:var(--card-2)}
+.factcard dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:0;font-size:calc(13.5px*var(--fs));line-height:1.7}
+.factcard dt{color:var(--ink-3);font-weight:700;white-space:nowrap}
+.factcard dd{margin:0;color:var(--ink-2)}
+@media (max-width:480px){
+  .factcard dl{grid-template-columns:1fr;gap:1px}
+  .factcard dd{margin:0 0 9px}
+  .factcard dt:first-child{color:var(--gold)}
+}
+
+/* 함께 읽는 말씀 등 한 절만 강조 */
+.verse{font-family:var(--serif)}
+.verse .ref{display:block;margin-top:2px;font-family:var(--font);font-size:calc(12px*var(--fs));font-weight:650;color:var(--ink-3)}
+
+/* ---------- 글 목록 · 미리보기 카드 ---------- */
+.postlist{display:grid;gap:12px;margin:0}
+@media (min-width:760px){ .postlist--2{grid-template-columns:1fr 1fr} }
+.postcard{display:block;position:relative;padding:17px 18px 16px;border-radius:18px;border:1px solid var(--line);
+  background:var(--card);box-shadow:var(--shadow-2);text-decoration:none;color:var(--ink);
+  transition:transform .12s ease,box-shadow .2s ease,border-color .2s ease}
+.postcard:hover{text-decoration:none;border-color:var(--gold-2);box-shadow:var(--shadow);transform:translateY(-1px)}
+.postcard__meta{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;margin-bottom:6px;
+  font-size:calc(11.5px*var(--fs));color:var(--ink-3);font-weight:650;line-height:1.4}
+.postcard__meta .tag{padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
+.postcard__meta .tag--sage{background:var(--sage-soft);color:var(--sage)}
+html[data-theme="dark"] .postcard__meta .tag{color:var(--gold-2)}
+html[data-theme="dark"] .postcard__meta .tag--sage{color:var(--sage)}
+.postcard__title{display:block;font-family:var(--serif);font-size:calc(17px*var(--fs));font-weight:700;line-height:1.5;letter-spacing:-.012em}
+.postcard__sum{display:block;margin-top:6px;font-size:calc(13.2px*var(--fs));line-height:1.78;color:var(--ink-2)}
+.postcard__go{display:inline-block;margin-top:9px;font-size:calc(12.5px*var(--fs));font-weight:750;color:var(--gold)}
+html[data-theme="dark"] .postcard__go{color:var(--gold-2)}
+
+/* ---------- 첫 화면의 읽을거리 섹션 ---------- */
+.homeread{margin-top:2px}
+.homeread[hidden]{display:none}
+.homeread__intro{margin:0 0 2px;padding:0 2px;font-size:calc(13.5px*var(--fs));line-height:1.85;color:var(--ink-2)}
+.homeread .sect{margin:26px 0 12px}
+.homeread .sect:first-child{margin-top:24px}
+
+/* ---------- 글 끝 내비게이션 ---------- */
+.actionrow{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 0}
+.actionrow .btn{flex:0 1 auto}
+.pager{display:grid;gap:10px;grid-template-columns:1fr;margin:22px 0 0}
+@media (min-width:620px){ .pager{grid-template-columns:1fr 1fr} }
+.pager a{display:block;padding:13px 15px;border-radius:15px;border:1px solid var(--line);background:var(--card);
+  text-decoration:none;color:var(--ink);box-shadow:var(--shadow-2)}
+.pager a:hover{border-color:var(--gold-2);text-decoration:none}
+.pager small{display:block;font-size:calc(11.5px*var(--fs));font-weight:700;color:var(--ink-3);margin-bottom:2px}
+.pager b{display:block;font-family:var(--serif);font-size:calc(14px*var(--fs));font-weight:700;line-height:1.5}
+.pager .pager--next{text-align:right}
+
+/* ---------- 안내 페이지의 기능 목록 ---------- */
+.feature{display:grid;gap:10px;margin:0}
+.feature__item{padding:14px 16px;border-radius:15px;border:1px solid var(--line);background:var(--card-2)}
+.feature__item b{display:block;font-size:calc(14.5px*var(--fs));font-weight:750;margin-bottom:3px}
+.feature__item span{display:block;font-size:calc(13px*var(--fs));line-height:1.75;color:var(--ink-2)}
+.helptable{width:100%;border-collapse:collapse;font-size:calc(13.5px*var(--fs));line-height:1.7}
+.helptable th,.helptable td{padding:9px 8px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+.helptable th{width:6.5em;color:var(--ink-3);font-weight:700;white-space:nowrap}
+.helptable tr:last-child th,.helptable tr:last-child td{border-bottom:0}
+@media (max-width:480px){
+  .helptable th{width:5.4em}
+}
