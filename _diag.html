@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>diag</title>
+<div id="o">pending</div>
+<script>
+window.onerror = function (m, s, l, c) {
+  document.getElementById('o').textContent = 'ERR ' + m + ' @' + l + ':' + c;
+};
+</script>
+<script src="assets/icons.js"></script>
+<script>
+document.getElementById('o').textContent = 'icons:' + (window.Core && typeof window.Core.icon) +
+  ' | keys:' + (window.Core ? Object.keys(window.Core).join(',') : 'none');
+</script>
