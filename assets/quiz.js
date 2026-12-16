@@ -319,7 +319,7 @@
     var err = window.Bible && window.Bible.error;
     return '' +
       '<div class="row" style="margin-bottom:10px">' +
-        '<button class="iconbtn" data-act="quiz-exit" aria-label="퀴즈 목록으로">←</button>' +
+        '<button class="iconbtn" data-act="quiz-exit" aria-label="퀴즈 목록으로">' + Core.icon('arrowLeft') + '</button>' +
         '<div class="row" style="gap:6px"><span class="badge">' + Core.icon('infinity') + '무한 랜덤 퀴즈</span>' +
         '<span class="tiny muted">성경 66권</span></div>' +
       '</div>' +
@@ -378,7 +378,7 @@
 
     return '' +
       '<div class="row" style="margin-bottom:6px">' +
-        '<button class="iconbtn" data-act="quiz-exit" aria-label="퀴즈 목록으로">←</button>' +
+        '<button class="iconbtn" data-act="quiz-exit" aria-label="퀴즈 목록으로">' + Core.icon('arrowLeft') + '</button>' +
         '<div class="row" style="gap:6px"><span class="badge">' + Core.icon(levelIcon(L)) + Core.esc(L.name) + '</span>' +
         '<span class="tiny muted">' + Core.esc(L.level) + '</span></div>' +
       '</div>' +
