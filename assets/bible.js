@@ -237,7 +237,7 @@
     return '<div class="vhead"><h2>성경 보기</h2>' +
       '<p class="small muted">개역한글 66권 · 31,102절. “요 3:16”처럼 장절을 바로 입력해도 됩니다.</p></div>' +
       Core.krvNote() +
-      '<div class="search"><label class="field">' + Core.icon('search') +' +
+      '<div class="search"><label class="field">' + Core.icon('search') +
         '<input type="search" id="bibleQ" data-live="bible-input" value="' + Core.esc(Bible.q) + '" ' +
         'placeholder="단어·구절·장절 (예: 사랑, 시 23:1)" aria-label="성경 검색" autocomplete="off"></label>' +
         '<button class="iconbtn" data-act="bible-clear" aria-label="지우기">' + Core.icon('x') + '</button>' +

@@ -237,7 +237,7 @@ html[data-theme="dark"] .hero__orn{opacity:.36;color:var(--sage)}
 /* ---------- 첫 화면 바로가기 (2×2) ---------- */
 .startgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .start{
-  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;
   padding:16px 15px 15px;border-radius:18px;border:1px solid var(--line);
   background:var(--card);box-shadow:var(--shadow-2);color:var(--ink);min-height:124px;
   transition:transform .12s ease,box-shadow .2s ease

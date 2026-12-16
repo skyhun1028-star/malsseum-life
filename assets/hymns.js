@@ -54,7 +54,7 @@
 
   function listHTML() {
     return '<div class="vhead"><h2>찬송가</h2><p class="small muted">' + Core.esc(data().meta ? data().meta.note : '') + '</p></div>' +
-      '<div class="search" style="margin:16px 0 12px"><label class="field">' + Core.icon('search') +' +
+      '<div class="search" style="margin:16px 0 12px"><label class="field">' + Core.icon('search') +
         '<input type="search" id="hymnQ" data-live="hymn-input" value="' + Core.esc(H.q) + '" placeholder="찬송가 제목으로 찾기" aria-label="찬송가 검색"></label></div>' +
       '<div id="hymnBody">' + bodyHTML() + '</div>' +
       Core.ad('hymns');
