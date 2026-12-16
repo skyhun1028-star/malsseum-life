@@ -118,7 +118,8 @@
   /* ---------------- 본문 표기 (개역한글 · 개역개정 아님) ---------------- */
   Core.KRV = '개역한글(1961)';
   Core.krvBadge = function (extra) {
-    return '<span class="krvbadge' + (extra ? ' ' + extra : '') + '">개역한글판 · 개역개정 아님</span>';
+    return '<span class="krvbadge' + (extra ? ' ' + extra : '') + '">' +
+      (Core.icon ? Core.icon('book') : '') + '개역한글판 · 개역개정 아님</span>';
   };
   Core.krvNote = function () {
     return '<div class="krvbar">본문은 저작권이 끝난 <b>개역한글(1961)</b>입니다 · <b>개역개정이 아닙니다</b></div>';
@@ -170,6 +171,33 @@
       };
     }
   };
+
+  /* ---------------- 화면 테마 ----------------
+     기본값은 언제나 밝은 종이 테마. OS·브라우저의 다크 모드 설정은 무시하고,
+     오른쪽 위 해/달 버튼(또는 더보기 → 화면 테마)으로 고를 때만 어두워진다. */
+  var THEMES = { light: '#FAF6EC', dark: '#17181B' };
+  Core.theme = function () {
+    var v = Core.store.getStr('ms.theme', 'light');
+    return THEMES[v] ? v : 'light';
+  };
+  function paintThemeColor(v) {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', THEMES[v] || THEMES.light);
+  }
+  Core.applyTheme = function (v) {
+    var t = THEMES[v] ? v : 'light';
+    try { document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    paintThemeColor(t);
+    return t;
+  };
+  Core.setTheme = function (v) {
+    var t = THEMES[v] ? v : 'light';
+    Core.store.setStr('ms.theme', t);
+    return Core.applyTheme(t);
+  };
+  Core.toggleTheme = function () { return Core.setTheme(Core.theme() === 'dark' ? 'light' : 'dark'); };
+  /* 첫 페인트 전에 저장된 테마를 입힌다(깜빡임 방지) */
+  try { document.documentElement.setAttribute('data-theme', Core.theme()); } catch (e) {}
 
   /* ---------------- 글자 크기 ---------------- */
   var FONT_STEPS = ['normal', 'lg', 'xl'];

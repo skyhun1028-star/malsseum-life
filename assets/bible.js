@@ -237,10 +237,10 @@
     return '<div class="vhead"><h2>성경 보기</h2>' +
       '<p class="small muted">개역한글 66권 · 31,102절. “요 3:16”처럼 장절을 바로 입력해도 됩니다.</p></div>' +
       Core.krvNote() +
-      '<div class="search"><label class="field"><span aria-hidden="true">🔍</span>' +
+      '<div class="search"><label class="field">' + Core.icon('search') +' +
         '<input type="search" id="bibleQ" data-live="bible-input" value="' + Core.esc(Bible.q) + '" ' +
         'placeholder="단어·구절·장절 (예: 사랑, 시 23:1)" aria-label="성경 검색" autocomplete="off"></label>' +
-        '<button class="iconbtn" data-act="bible-clear" aria-label="지우기">✕</button>' +
+        '<button class="iconbtn" data-act="bible-clear" aria-label="지우기">' + Core.icon('x') + '</button>' +
       '</div>' +
       '<div id="bibleBody">' + bodyHTML() + '</div>' +
       Core.ad('bible');
@@ -352,9 +352,9 @@
     if (!b) return '<div class="empty">책을 찾지 못했어요. <a href="#/bible">검색으로</a></div>';
     var chs = b.chapters.map(function (_, i) {
       var on = Core.read.isRead(idx, i + 1);
-      return '<button' + (on ? ' class="is-read"' : '') + ' data-act="bible-chap" data-b="' + idx + '" data-c="' + (i + 1) + '">' + (on ? '✓' : '') + (i + 1) + '</button>';
+      return '<button' + (on ? ' class="is-read"' : '') + ' data-act="bible-chap" data-b="' + idx + '" data-c="' + (i + 1) + '">' + (on ? Core.icon('check') : '') + (i + 1) + '</button>';
     }).join('');
-    return '<div class="row" style="margin-bottom:8px"><button class="iconbtn" data-act="bible-home" aria-label="검색으로">←</button>' +
+    return '<div class="row" style="margin-bottom:8px"><button class="iconbtn" data-act="bible-home" aria-label="검색으로">' + Core.icon('arrowLeft') + '</button>' +
       '<div><div class="vitem__ref">' + Core.esc(b.name) + '</div>' +
       '<div class="tiny muted">' + (idx < 39 ? '구약' : '신약') + ' · ' + b.chapters.length + '장</div></div></div>' +
       '<div class="chapgrid">' + chs + '</div>';
@@ -378,7 +378,7 @@
         '<span class="t">' + Core.esc(t) + '</span></div>';
     }).join('');
 
-    return '<div class="row" style="margin-bottom:8px"><button class="iconbtn" data-act="bible-bookgo" data-b="' + bi + '" aria-label="장 목록">←</button>' +
+    return '<div class="row" style="margin-bottom:8px"><button class="iconbtn" data-act="bible-bookgo" data-b="' + bi + '" aria-label="장 목록">' + Core.icon('arrowLeft') + '</button>' +
       '<div style="flex:1 1 auto"><div class="vitem__ref">' + Core.esc(b.name + ' ' + ci + '장') + '</div>' +
       '<div class="tiny muted">개역한글 · ' + ch.length + '절</div></div>' +
       '<span class="tiny muted">' + (bi < 39 ? '구약' : '신약') + '</span></div>' +
@@ -386,7 +386,7 @@
       '<div class="reader">' + verses + '</div>' +
       '<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">' +
         '<button class="btn ' + (readOn ? 'btn--primary' : 'btn--ghost') + ' btn--sm" data-act="bible-done" data-b="' + bi + '" data-c="' + ci + '">' +
-          (readOn ? '✓ 읽음 완료 (취소)' : '✓ 이 장 읽음 완료') + '</button>' +
+          (readOn ? Core.icon('check') + '읽음 완료 (취소)' : Core.icon('check') + '이 장 읽음 완료') + '</button>' +
         '<span class="tiny muted" id="readMeta">통독 ' + rs.read + '/' + rs.total + ' · 연속 ' + rs.streak + '일</span>' +
       '</div>' +
       '<div class="row" style="gap:8px;margin-top:10px;justify-content:space-between">' +
@@ -464,7 +464,7 @@
   Actions['bible-done'] = function (el) {
     var bi = Number(el.getAttribute('data-b')), ci = Number(el.getAttribute('data-c'));
     var on = Core.read.toggle(bi, ci);
-    el.textContent = on ? '✓ 읽음 완료 (취소)' : '✓ 이 장 읽음 완료';
+    el.innerHTML = Core.icon('check') + (on ? '읽음 완료 (취소)' : '이 장 읽음 완료');
     el.classList.toggle('btn--primary', on);
     el.classList.toggle('btn--ghost', !on);
     var meta = document.getElementById('readMeta');

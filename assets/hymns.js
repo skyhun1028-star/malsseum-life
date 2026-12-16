@@ -34,7 +34,7 @@
 
     var rows = items.map(function (h) {
       return '<div class="hitem">' +
-        '<span class="hitem__no" aria-hidden="true">♪</span>' +
+        '<span class="hitem__no" aria-hidden="true">' + Core.icon('note') + '</span>' +
         '<span class="hitem__body"><b>' + Core.esc(h.title) + '</b>' +
           '<small>' + Core.esc((h.themes || []).join(' · ')) + '</small></span>' +
         '<a class="hitem__go" href="' + ytSearch(h.title) + '" target="_blank" rel="noopener">듣기 ↗</a>' +
@@ -54,7 +54,7 @@
 
   function listHTML() {
     return '<div class="vhead"><h2>찬송가</h2><p class="small muted">' + Core.esc(data().meta ? data().meta.note : '') + '</p></div>' +
-      '<div class="search" style="margin:14px 0 10px"><label class="field"><span aria-hidden="true">🔍</span>' +
+      '<div class="search" style="margin:16px 0 12px"><label class="field">' + Core.icon('search') +' +
         '<input type="search" id="hymnQ" data-live="hymn-input" value="' + Core.esc(H.q) + '" placeholder="찬송가 제목으로 찾기" aria-label="찬송가 검색"></label></div>' +
       '<div id="hymnBody">' + bodyHTML() + '</div>' +
       Core.ad('hymns');

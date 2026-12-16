@@ -128,10 +128,31 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
 
-    /* 위쪽 장식 · 표제 */
-    ctx.fillStyle = 'rgba(162,117,31,.85)';
-    ctx.font = '400 38px ' + SERIF;
-    ctx.fillText('✦', W / 2, 214);
+    /* 위쪽 장식 · 표제 — 작은 잎 가지(이모지 글자 대신 직접 그림) */
+    (function sprig(cx, cy) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(162,117,31,.7)';
+      ctx.fillStyle = 'rgba(162,117,31,.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, cy + 8);
+      ctx.quadraticCurveTo(cx, cy - 14, cx + 34, cy + 8);
+      ctx.stroke();
+      function leaf(x, y, rot, rx, ry) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      leaf(cx - 20, cy - 2, -0.7, 13, 6);
+      leaf(cx + 20, cy - 2, 0.7, 13, 6);
+      leaf(cx, cy - 16, 0, 8, 11);
+      ctx.restore();
+    })(W / 2, 206);
 
     ctx.fillStyle = '#A2751F';
     ctx.font = '700 34px ' + SANS;

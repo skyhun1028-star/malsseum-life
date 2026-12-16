@@ -46,12 +46,15 @@
     if (Core.parseRoute().name === 'quiz' && Core.parseRoute().parts[0] === 'play') window.App.render();
   }
 
+  var LEVEL_ICON = { kid: 'sprout', teen: 'flame', adult: 'leaf', master: 'crown', infinite: 'infinity' };
+  function levelIcon(L) { return LEVEL_ICON[(L && L.id) || ''] || 'quiz'; }
+
   function scoreTitle(p) {
-    if (p >= 100) return { t: '만점! 말씀이 마음에 새겨졌어요', e: '🏆' };
-    if (p >= 84) return { t: '아주 잘하고 있어요', e: '🌟' };
-    if (p >= 67) return { t: '좋아요, 조금만 더', e: '🌿' };
-    if (p >= 40) return { t: '한 번 더 읽어 보면 훨씬 좋아져요', e: '🌱' };
-    return { t: '다시 도전해 볼까요?', e: '📖' };
+    if (p >= 100) return { t: '만점! 말씀이 마음에 새겨졌어요', e: 'trophy' };
+    if (p >= 84) return { t: '아주 잘하고 있어요', e: 'star' };
+    if (p >= 67) return { t: '좋아요, 조금만 더', e: 'leaf' };
+    if (p >= 40) return { t: '한 번 더 읽어 보면 훨씬 좋아져요', e: 'sprout' };
+    return { t: '다시 도전해 볼까요?', e: 'book' };
   }
 
   /* ======================================================================
@@ -267,7 +270,7 @@
   function infiniteCardHTML() {
     var b = best(INF), p = plays(INF);
     return '<button class="level level--inf" data-act="quiz-start" data-id="' + INF + '">' +
-      '<span class="level__emoji" aria-hidden="true">♾️</span>' +
+      '<span class="level__emoji" aria-hidden="true">' + Core.icon('infinity') + '</span>' +
       '<span class="level__body">' +
         '<h3>무한 랜덤 퀴즈 <span class="badge badge--seal">성경 66권</span></h3>' +
         '<p>어느 성경일까요? · 빈칸 채우기 — 매번 새로 뽑는 10문제</p>' +
@@ -287,7 +290,7 @@
     var cards = levels().map(function (L) {
       var b = best(L.id), p = plays(L.id);
       return '<button class="level" data-act="quiz-start" data-id="' + Core.esc(L.id) + '">' +
-        '<span class="level__emoji" aria-hidden="true">' + Core.esc(L.emoji) + '</span>' +
+        '<span class="level__emoji" aria-hidden="true">' + Core.icon(levelIcon(L)) + '</span>' +
         '<span class="level__body">' +
           '<h3>' + Core.esc(L.name) + ' <span class="badge badge--line">' + Core.esc(L.level) + '</span></h3>' +
           '<p>' + Core.esc(L.desc) + '</p>' +
@@ -317,7 +320,7 @@
     return '' +
       '<div class="row" style="margin-bottom:10px">' +
         '<button class="iconbtn" data-act="quiz-exit" aria-label="퀴즈 목록으로">←</button>' +
-        '<div class="row" style="gap:6px"><span class="badge">♾️ 무한 랜덤 퀴즈</span>' +
+        '<div class="row" style="gap:6px"><span class="badge">' + Core.icon('infinity') + '무한 랜덤 퀴즈</span>' +
         '<span class="tiny muted">성경 66권</span></div>' +
       '</div>' +
       (err
@@ -351,8 +354,8 @@
       var cls = 'opt';
       var mark = '';
       if (answered) {
-        if (i === q.a) { cls += ' is-ok'; mark = '✓'; }
-        else if (i === picked) { cls += ' is-no'; mark = '✗'; }
+        if (i === q.a) { cls += ' is-ok'; mark = Core.icon('check'); }
+        else if (i === picked) { cls += ' is-no'; mark = Core.icon('x'); }
       } else if (i === picked) { cls += ' is-pick'; }
       return '<button class="' + cls + '" data-act="quiz-pick" data-idx="' + i + '"' + (answered ? ' aria-disabled="true"' : '') + '>' +
         '<span class="opt__key">' + (mark || KEYS[i]) + '</span>' +
@@ -364,7 +367,7 @@
     if (answered) {
       var ok = picked === q.a;
       fb = '<div class="fb">' +
-        '<div class="fb__head ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓ 정답이에요' : '✗ 아쉬워요') + '</div>' +
+        '<div class="fb__head ' + (ok ? 'ok' : 'no') + '">' + Core.icon(ok ? 'checkCircle' : 'xCircle') + (ok ? '정답이에요' : '아쉬워요') + '</div>' +
         (q.verseText ? '<p class="fb__verse">' + Core.esc(q.verseText) + '</p>' : '') +
         '<p class="small muted">' + Core.esc(q.ref) + ' · 개역한글' + (q.kind === 'book' ? ' · 정답: ' + Core.esc(q.opts[q.a]) : '') + '</p>' +
         (q.thought ? '<p class="small">' + Core.esc(q.thought) + '</p>' : '') +
@@ -376,7 +379,7 @@
     return '' +
       '<div class="row" style="margin-bottom:6px">' +
         '<button class="iconbtn" data-act="quiz-exit" aria-label="퀴즈 목록으로">←</button>' +
-        '<div class="row" style="gap:6px"><span class="badge">' + Core.esc(L.emoji + ' ' + L.name) + '</span>' +
+        '<div class="row" style="gap:6px"><span class="badge">' + Core.icon(levelIcon(L)) + Core.esc(L.name) + '</span>' +
         '<span class="tiny muted">' + Core.esc(L.level) + '</span></div>' +
       '</div>' +
       '<div class="progress" style="margin-top:10px"><div class="progress__bar" style="width:' +
@@ -411,16 +414,17 @@
 
     var marks = L.questions.map(function (q, i) {
       var ok = s.results[i] === true;
-      return '<div class="mark ' + (ok ? 'ok' : 'no') + '"><span>' + (ok ? '✓' : '✗') + '</span>' +
+      return '<div class="mark ' + (ok ? 'ok' : 'no') + '">' + Core.icon(ok ? 'check' : 'x') +
         '<b>' + Core.esc(Core.preview(q.q, 46)) + '</b><span class="tiny">' + Core.esc(q.ref) + '</span></div>';
     }).join('');
 
     return '' +
       '<div class="vhead"><h2>' + (inf ? '무한 랜덤 퀴즈 결과' : '퀴즈 결과') + '</h2>' +
-        '<p class="small muted">' + Core.esc(L.emoji + ' ' + L.name + ' · ' + total + '문제') + '</p></div>' +
+        '<p class="small muted">' + Core.esc(L.name + ' · ' + total + '문제') + '</p></div>' +
       '<div class="card" style="text-align:center">' +
         '<div class="result__big">' + pct + '<span style="font-size:18px">%</span></div>' +
-        '<p style="font-weight:700;margin-top:6px">' + st.e + ' ' + Core.esc(st.t) + '</p>' +
+        '<p style="font-weight:700;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:7px">' +
+          Core.icon(st.e, { size: 22 }) + Core.esc(st.t) + '</p>' +
         '<p class="small muted">' + total + '문제 중 ' + right + '문제 정답 · 최고 기록 ' + Math.max(pct, best(id)) + '%</p>' +
         '<div class="row" style="gap:8px;margin-top:14px">' +
           '<button class="btn btn--primary" style="flex:1" data-act="quiz-again" data-id="' + Core.esc(id) + '">' +

@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#FAF6EC" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141519" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF6EC">
 <title>말씀생활 — 말씀 퀴즈·암송·검색·찬송가·교회 지도</title>
 <meta name="description" content="말씀 암송·성경 퀴즈·개역한글 66권 검색과 통독을 한 곳에. 오늘의 말씀 카드, 무한 랜덤 퀴즈, 노래방 암송, 찬송가·천안 교회 지도까지 무료.">
 <meta name="keywords" content="말씀 암송, 성경 퀴즈, 개역한글, 성경 검색, 통독, 찬송가, 교회 지도, 천안 교회, 유년부">
@@ -38,6 +37,9 @@
 <meta name="apple-mobile-web-app-title" content="말씀생활">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="assets/app.css">
+<!-- 첫 페인트 전에 저장된 화면 테마를 입혀 깜빡임을 막는다 (기본: 밝은 종이 테마) -->
+<script>try{var t=localStorage.getItem('ms.theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
+<script src="assets/icons.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,18 +65,18 @@
 
 <div class="shell">
   <header class="appbar">
-    <div class="appbar__mark" aria-hidden="true">✦</div>
+    <div class="appbar__mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 19.7c-1.6-8.5 4.5-15.3 15.2-15.3 0 9.5-5.1 15.3-12.4 15.3Z"/><path d="M4.4 19.7C7 15 10.7 11.6 15.6 9.4"/></svg></div>
     <div class="appbar__txt">
       <h1>말씀생활</h1>
       <p>외우고 · 노래하고 · 찾고 · 잇는 하루</p>
     </div>
     <div class="appbar__act">
+      <button class="iconbtn" data-act="theme-toggle" aria-label="어두운 테마로 보기" title="화면 테마">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8 8.6 8.6 0 1 0 20.2 14.6Z"/></svg>
+      </button>
       <button class="iconbtn" data-act="font-sheet" aria-label="글자 크기 조절" title="글자 크기">가</button>
-      <a class="iconbtn" href="#/about" aria-label="앱 소개">ⓘ</a>
     </div>
   </header>
-
-  <div class="krvbar krvbar--top">성경 본문은 <b>개역한글(1961)</b>입니다 · <b>개역개정이 아닙니다</b></div>
 
   <main id="app">
     <noscript>

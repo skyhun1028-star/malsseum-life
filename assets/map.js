@@ -61,7 +61,7 @@
   function linksHTML(c) {
     var L = Core.mapLinks(c.name + ' ' + c.district, c.lat, c.lng);
     return '<div class="links">' +
-      (c.phone ? '<a href="tel:' + Core.esc(c.phone.replace(/[^0-9+]/g, '')) + '">📞 ' + Core.esc(c.phone) + '</a>' : '') +
+      (c.phone ? '<a href="tel:' + Core.esc(c.phone.replace(/[^0-9+]/g, '')) + '">' + Core.icon('phone') + Core.esc(c.phone) + '</a>' : '') +
       '<a href="' + L.naverRoute + '" target="_blank" rel="noopener">네이버 길찾기</a>' +
       '<a href="' + L.kakaoRoute + '" target="_blank" rel="noopener">카카오 길찾기</a>' +
       '<a href="' + L.google + '" target="_blank" rel="noopener">구글 지도</a>' +
@@ -229,7 +229,7 @@
         '<p class="small muted">정통 교단 소속 ' + d.items.length + '곳. 교단·지역·태그로 골라 보세요. ' +
         '예배 시간은 확인된 것만 표시합니다.</p></div>' +
       '<div class="notice" style="margin-bottom:10px">' +
-        '<span aria-hidden="true">🛡️</span><span><b>정통 교단만 수록</b> · 한국 교회협의회·한국기독교총연합회 회원 교단 소속만 싣습니다. 이단·사이비로 규정된 단체와 교단이 확인되지 않은 곳은 넣지 않았어요.</span>' +
+        '<span class="notice" style="margin:12px 0">' + Core.icon('shield') + '<span><b>정통 교단만 수록</b> · 한국 교회협의회·한국기독교총연합회 회원 교단 소속만 싣습니다. 이단·사이비로 규정된 단체와 교단이 확인되지 않은 곳은 넣지 않았어요.</span></span>' +
       '</div>' +
       filtersHTML() +
       '<div class="spread" style="margin:6px 0 10px">' +

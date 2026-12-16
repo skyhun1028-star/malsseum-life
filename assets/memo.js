@@ -227,7 +227,7 @@
     return '' +
       '<div class="vhead"><h2>암송 트레이너</h2><p class="small muted">읽고, 빈칸을 채우고, 초성만 보고, 마지막엔 노래방처럼 외워요.</p></div>' +
       '<button class="start start--rand" data-act="memo-rand">' +
-        '<span class="start__ic" aria-hidden="true">🔀</span>' +
+        '<span class="start__ic start__ic--gold" aria-hidden="true">' + Core.icon('shuffle') + '</span>' +
         '<span class="start__body"><b>무작위 구절 암송 뽑기</b>' +
           '<small>성경 66권에서 바로 뽑아 읽기 → 빈칸 → 초성 → 통암송 · 매번 새 구절</small></span>' +
         '<span class="start__go" aria-hidden="true">→</span></button>' +
@@ -300,7 +300,7 @@
         '<button class="btn btn--ghost" data-act="memo-reset">다시</button>' +
       '</div>' +
       (p.checked ? '<div class="fb"><div class="fb__head ' + (p.ok ? 'ok' : 'no') + '">' +
-        (p.ok ? '✓ 정확해요!' : '✗ 빈칸을 다시 확인해 보세요.') + '</div>' +
+        Core.icon(p.ok ? 'checkCircle' : 'xCircle') + (p.ok ? '정확해요!' : '빈칸을 다시 확인해 보세요.') + '</div>' +
         '<p class="small muted">' + Core.esc(v.ref) + '</p>' +
         (p.ok && p.step < 4 ? '<button class="btn btn--primary btn--block btn--sm" data-act="memo-nextstep">' +
           (p.step === 2 ? '초성 단계로 →' : '통암송으로 →') + '</button>' : '') +
@@ -311,18 +311,18 @@
     var done = isDone(v.id);
     var silent = !!v.noAudio;   /* 무작위 뽑기 구절: 성우 mp3 가 없어 자막 따라 읽기로 진행 */
     return '' +
-      (done ? '<div class="notice">✅ 이 구절은 통암송을 마쳤어요. 다시 해도 기록은 그대로 남습니다.</div>' : '') +
+      (done ? '<div class="notice">' + Core.icon('checkCircle') + '<span>이 구절은 통암송을 마쳤어요. 다시 해도 기록은 그대로 남습니다.</span></div>' : '') +
       '<div id="kara" class="kara" data-verse="' + Core.esc(v.id) + '">' +
         '<div class="kara__stage"><div class="kara__text" id="karaText">' + v.text.split(/\s+/).map(function (w, i) {
           return '<span class="kw" data-i="' + i + '">' + Core.esc(w) + '</span> ';
         }).join('') + '</div><div class="kara__count" id="karaCount" hidden></div></div>' +
         '<div class="kara__bar"><i id="karaBar"></i></div>' +
         '<div class="kara__ctrl">' +
-          '<button class="btn btn--primary" data-act="kara-toggle" data-id="' + Core.esc(v.id) + '">▶ 시작</button>' +
+          '<button class="btn btn--primary" data-act="kara-toggle" data-id="' + Core.esc(v.id) + '">' + Core.icon('play') + '시작</button>' +
           '<button class="btn btn--ghost btn--sm" data-act="kara-reset">처음부터</button>' +
           (silent ? '' :
             '<button class="btn btn--ghost btn--sm" id="karaSound" data-act="kara-sound">' +
-              (Memo.sound ? '🔇 소리 끄기' : '🔊 소리 켜기') + '</button>') +
+              Core.icon(Memo.sound ? 'volumeOff' : 'volumeOn') + (Memo.sound ? '소리 끄기' : '소리 켜기') + '</button>') +
         '</div>' +
         '<div class="kara__ctrl">' +
           '<span class="seg" role="group" aria-label="속도">' +
@@ -338,7 +338,7 @@
         '</p>' +
         '<div class="row" style="gap:8px;margin-top:10px">' +
           '<button class="btn btn--ghost btn--sm" data-act="memo-done" data-id="' + Core.esc(v.id) + '">다 외웠어요</button>' +
-          (silent ? '<button class="btn btn--ghost btn--sm" data-act="memo-rand">🔀 다른 구절 뽑기</button>' : '') +
+          (silent ? '<button class="btn btn--ghost btn--sm" data-act="memo-rand">' + Core.icon('shuffle') + '다른 구절 뽑기</button>' : '') +
         '</div>' +
       '</div>' +
       '<div id="karaResult"></div>';
@@ -362,7 +362,7 @@
     var tabs = stepNames.map(function (label, i) {
       var n = i + 1;
       var cls = 'stepp' + (n === st ? ' is-active' : (st > n ? ' is-done' : ''));
-      return '<button class="' + cls + '" data-act="memo-step" data-n="' + n + '">' + (st > n ? '✓ ' : '') + label + '</button>';
+      return '<button class="' + cls + '" data-act="memo-step" data-n="' + n + '">' + (st > n ? Core.icon('check') : '') + label + '</button>';
     }).join('');
 
     var body = '';
@@ -370,7 +370,7 @@
       body = '<p class="vtext">' + Core.esc(v.text) + '</p>' +
         '<div class="row row--wrap" style="gap:8px;margin-top:16px">' +
           '<button class="btn btn--primary" data-act="memo-step" data-n="2">빈칸으로 익히기 →</button>' +
-          '<button class="btn btn--ghost" data-act="memo-step" data-n="4">🎤 노래방으로 외우기</button>' +
+          '<button class="btn btn--ghost" data-act="memo-step" data-n="4">' + Core.icon('mic') + '노래방으로 외우기</button>' +
         '</div>';
     } else if (st === 2 || st === 3) {
       body = puzzleHTML(v, st);
@@ -380,10 +380,10 @@
 
     return '' +
       '<div class="row" style="margin-bottom:8px">' +
-        '<button class="iconbtn" data-act="memo-back" aria-label="목록으로">←</button>' +
+        '<button class="iconbtn" data-act="memo-back" aria-label="목록으로">' + Core.icon('arrowLeft') + '</button>' +
         '<div style="flex:1 1 auto"><div class="vitem__ref">' + Core.esc(v.ref) + '</div>' +
         '<div class="tiny muted">' + Core.esc(v.theme) + ' · 단계 ' + st + '/4' + (rand ? ' · 성우 음성 없음' : '') + '</div></div>' +
-        (rand ? '<button class="btn btn--ghost btn--sm" data-act="memo-rand">🔀 다른 구절</button>' : '') +
+        (rand ? '<button class="btn btn--ghost btn--sm" data-act="memo-rand">' + Core.icon('shuffle') + '다른 구절</button>' : '') +
         (isDone(v.id) ? '<span class="badge badge--sage">완료</span>' : '') +
       '</div>' +
       '<div class="steps">' + tabs + '</div>' +
@@ -444,12 +444,12 @@
   function setPlayLabel(playing) {
     var root = karaRoot();
     var btn = root ? root.querySelector('[data-act="kara-toggle"]') : null;
-    if (btn) btn.textContent = playing ? '⏸ 멈춤' : '▶ 시작';
+    if (btn) btn.innerHTML = playing ? Core.icon('pause') + '멈춤' : Core.icon('play') + '시작';
   }
 
   function updateSound() {
     var btn = document.getElementById('karaSound');
-    if (btn) btn.textContent = Memo.sound ? '🔇 소리 끄기' : '🔊 소리 켜기';
+    if (btn) btn.innerHTML = Core.icon(Memo.sound ? 'volumeOff' : 'volumeOn') + (Memo.sound ? '소리 끄기' : '소리 켜기');
   }
 
   function stopAudio() {
@@ -699,7 +699,7 @@
   Actions['memo-done'] = function (el) {
     var id = el.getAttribute('data-id');
     complete(id);
-    Core.toast(isRandom(id) ? '무작위 구절도 외웠어요! 다음 구절을 뽑아 보세요. 🔀' : '암송 완료로 기록했어요. 🎉');
+    Core.toast(isRandom(id) ? '무작위 구절도 외웠어요! 다음 구절을 뽑아 보세요.' : '암송 완료로 기록했어요.');
     window.App.render();
   };
 

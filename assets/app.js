@@ -13,11 +13,11 @@
   var current = 'home';
 
   var TABS = [
-    { id: 'home', href: '#/', icon: '🕊️', label: '오늘' },
-    { id: 'bible', href: '#/bible', icon: '📖', label: '성경' },
-    { id: 'quiz', href: '#/quiz', icon: '❓', label: '퀴즈' },
-    { id: 'memo', href: '#/memo', icon: '🎤', label: '암송' },
-    { id: 'more', href: '#/more', icon: '⋯', label: '더보기' }
+    { id: 'home', href: '#/', icon: 'sun', label: '오늘' },
+    { id: 'bible', href: '#/bible', icon: 'book', label: '성경' },
+    { id: 'quiz', href: '#/quiz', icon: 'quiz', label: '퀴즈' },
+    { id: 'memo', href: '#/memo', icon: 'mic', label: '암송' },
+    { id: 'more', href: '#/more', icon: 'more', label: '더보기' }
   ];
 
   /* 어느 화면이 어느 탭을 켤지 — 찬송가·지도·소개는 '더보기' 아래로 묶는다 */
@@ -29,7 +29,7 @@
   function tabbarHTML() {
     return TABS.map(function (t) {
       return '<a href="' + t.href + '" data-tab="' + t.id + '"' + (t.id === current ? ' class="is-on" aria-current="page"' : '') + '>' +
-        '<span aria-hidden="true">' + t.icon + '</span>' + t.label + '</a>';
+        Core.icon(t.icon) + t.label + '</a>';
     }).join('');
   }
 
@@ -92,7 +92,8 @@
 
   function fontSheetHTML() {
     var cur = Core.fontStep();
-    return '<h3 style="font-size:16px">글자 크기</h3>' +
+    var dark = Core.theme() === 'dark';
+    return '<h3 style="font-size:18px">글자 크기</h3>' +
       '<p class="small muted" style="margin-top:4px">고른 크기는 이 기기에 저장돼요.</p>' +
       '<div class="fontopts">' +
         FONT_STEPS.map(function (f) {
@@ -100,15 +101,33 @@
             '<b style="font-size:' + f.px + 'px">가</b>' +
             '<span>' + f.t + '</span><small>' + f.s + '</small></button>';
         }).join('') +
+      '</div>' +
+      '<div class="divider"></div>' +
+      '<h3 style="font-size:18px">화면 테마</h3>' +
+      '<p class="small muted" style="margin-top:4px">기본은 밝은 종이 테마예요. 어두운 곳에서만 어둡게 바꿔 보세요.</p>' +
+      '<div class="themerow">' +
+        '<button class="themebtn' + (dark ? '' : ' is-on') + '" data-act="theme-set" data-v="light">' + Core.icon('sun') + '밝게</button>' +
+        '<button class="themebtn' + (dark ? ' is-on' : '') + '" data-act="theme-set" data-v="dark">' + Core.icon('moon') + '어둡게</button>' +
       '</div>';
   }
 
+  /* 상단 해/달 버튼을 지금 테마에 맞춰 바꾼다 */
+  function syncThemeUI() {
+    var dark = Core.theme() === 'dark';
+    var b = document.querySelector('.appbar [data-act="theme-toggle"]');
+    if (!b) return;
+    b.innerHTML = Core.icon(dark ? 'sun' : 'moon');
+    b.setAttribute('aria-label', dark ? '밝은 테마로 보기' : '어두운 테마로 보기');
+    b.setAttribute('title', dark ? '밝은 테마' : '어두운 테마');
+  }
+
   /* ---------------- 첫 화면 ---------------- */
-  function startCard(href, icon, title, sub) {
-    return '<a class="start" href="' + href + '">' +
-      '<span class="start__ic" aria-hidden="true">' + icon + '</span>' +
+  function startCard(href, icon, title, sub, tone) {
+    var icCls = 'start__ic' + (tone ? ' start__ic--' + tone : '');
+    return '<a class="start' + (tone === 'gold' ? ' start--rand' : '') + '" href="' + href + '">' +
+      '<span class="' + icCls + '" aria-hidden="true">' + Core.icon(icon) + '</span>' +
       '<span class="start__body"><b>' + Core.esc(title) + '</b><small>' + Core.esc(sub) + '</small></span>' +
-      '<span class="start__go" aria-hidden="true">→</span></a>';
+      '<span class="start__go" aria-hidden="true">' + Core.icon('chevron') + '</span></a>';
   }
 
   Views.home = function () {
@@ -119,24 +138,26 @@
     var rd = Core.read.stats();
     var offset = Core.todayOffset().n;
     var ch = (A.churches && A.churches.items) || [];
+    var qTotal = (A.quiz || []).reduce(function (n, l) { return n + l.questions.length; }, 0);
 
     var hero = v ? (
       '<section class="hero" aria-label="오늘의 말씀">' +
+        Core.ornament('hero__orn') +
         '<div class="hero__top">' +
-          '<div class="hero__kicker">오늘의 말씀 · ' + Core.esc(Core.todayLabel()) + '</div>' +
-          '<button class="iconbtn iconbtn--sm" data-act="home-next" aria-label="다른 말씀 보기" title="다른 말씀 보기">↻</button>' +
+          '<div class="hero__kicker">' + Core.icon('calendar') + '오늘의 말씀 · ' + Core.esc(Core.todayLabel()) + '</div>' +
+          '<button class="iconbtn iconbtn--sm" data-act="home-next" aria-label="다른 말씀 보기" title="다른 말씀 보기">' + Core.icon('refresh') + '</button>' +
         '</div>' +
         '<p class="hero__text">' + Core.esc(v.text) + '</p>' +
         '<div class="hero__ref">' + Core.esc(v.ref) + '</div>' +
-        '<div class="hero__krv">' + Core.krvBadge() + (offset ? ' <button class="linkbtn" data-act="home-today">오늘의 말씀으로</button>' : '') + '</div>' +
-        '<div class="hero__acts">' +
-          '<button class="btn btn--primary btn--sm" data-act="home-sing">🎤 노래방으로 외우기</button>' +
-          '<button class="btn btn--ghost btn--sm" data-act="home-blank">빈칸 채우기</button>' +
+        '<div class="hero__krv">' + Core.krvBadge() + (offset ? '<button class="linkbtn" data-act="home-today">오늘의 말씀으로</button>' : '') + '</div>' +
+        '<div class="hero__acts hero__acts--main">' +
+          '<button class="btn btn--primary" data-act="home-sing">' + Core.icon('mic') + '노래방으로 외우기</button>' +
+          '<button class="btn btn--ghost" data-act="home-blank">' + Core.icon('pencil') + '빈칸 채우기</button>' +
         '</div>' +
-        '<div class="hero__acts">' +
-          '<button class="btn btn--ghost btn--sm" data-act="verse-save">🖼 말씀 카드 저장</button>' +
-          '<button class="btn btn--ghost btn--sm" data-act="verse-share">📤 공유하기</button>' +
-          '<a class="btn btn--ghost btn--sm" href="#/memo/' + encodeURIComponent(v.id) + '">암송 전체 보기</a>' +
+        '<div class="hero__acts hero__acts--sub">' +
+          '<button class="btn btn--ghost" data-act="verse-save">' + Core.icon('image') + '말씀 카드</button>' +
+          '<button class="btn btn--ghost" data-act="verse-share">' + Core.icon('share') + '공유하기</button>' +
+          '<a class="btn btn--ghost" href="#/memo/' + encodeURIComponent(v.id) + '">' + Core.icon('arrow') + '암송 전체</a>' +
         '</div>' +
       '</section>'
     ) : '<div class="empty">말씀을 불러오지 못했어요.</div>';
@@ -146,10 +167,11 @@
       html:
         hero +
         '<div class="sect"><h2>바로 시작</h2><span class="more">' + Core.esc(Core.greeting()) + '</span></div>' +
-        '<div class="startlist">' +
-          startCard('#/bible', '📖', '성경 보기', '개역한글 66권 · 검색하고 통독하기') +
-          startCard('#/quiz', '❓', '말씀 퀴즈', '4단계 + 무한 랜덤 · ' + ((A.quiz || []).reduce(function (n, l) { return n + l.questions.length; }, 0)) + '문제') +
-          startCard('#/memo', '🎤', '암송 트레이너', '66구절 + 무한 랜덤 · 읽기→빈칸→초성→통암송') +
+        '<div class="startgrid">' +
+          startCard('#/bible', 'book', '성경 보기', '개역한글 66권 · 검색과 통독') +
+          startCard('#/quiz', 'quiz', '말씀 퀴즈', '4단계 + 무한 랜덤 · ' + qTotal + '문제') +
+          startCard('#/memo', 'mic', '암송 트레이너', '66구절 · 읽기→빈칸→초성→통암송') +
+          startCard('#/hymns', 'music', '찬송가', '34곡 목록 · 공식 영상으로 듣기', 'gold') +
         '</div>' +
         '<div class="sect"><h2>나의 기록</h2><span class="more">이 기기에 저장됩니다</span></div>' +
         '<div class="stats stats--4">' +
@@ -159,17 +181,27 @@
           '<div class="stat"><b>' + q.avg + '<span style="font-size:12px">%</span></b><small>퀴즈 평균</small></div>' +
         '</div>' +
         Core.ad('home-mid') +
-        '<div class="sect"><h2>더보기</h2><a class="more" href="#/more">전체 보기 →</a></div>' +
-        '<div class="row row--wrap" style="gap:7px">' +
-          '<a class="chip" href="#/hymns">🎵 찬송가 34곡</a>' +
-          '<a class="chip" href="#/map">⛪ 천안 교회 지도 ' + ch.length + '곳</a>' +
-          '<a class="chip" href="#/more">⋯ 더보기</a>' +
+        '<div class="sect"><h2>이어서</h2><a class="more" href="#/more">전체 보기</a></div>' +
+        '<div class="row row--wrap" style="gap:8px">' +
+          '<a class="chip" href="#/hymns">' + Core.icon('music') + '찬송가 34곡</a>' +
+          '<a class="chip" href="#/map">' + Core.icon('church') + '천안 교회 지도 ' + ch.length + '곳</a>' +
+          '<a class="chip" href="#/more">' + Core.icon('more') + '더보기</a>' +
         '</div>' +
         Core.ad('home-bottom')
     };
   };
 
   /* ---------------- 더보기 ---------------- */
+  function themeRowHTML() {
+    var dark = Core.theme() === 'dark';
+    return '<button class="start' + (dark ? ' start--rand' : '') + '" data-act="theme-toggle" data-theme-row>' +
+      '<span class="start__ic' + (dark ? ' start__ic--gold' : '') + '" aria-hidden="true">' + Core.icon(dark ? 'moon' : 'sun') + '</span>' +
+      '<span class="start__body"><b>화면 테마</b><small>' +
+        (dark ? '어둡게 보는 중 · 누르면 밝게' : '밝게 보는 중 · 누르면 어둡게') +
+      '</small></span>' +
+      '<span class="start__go" aria-hidden="true">' + Core.icon(dark ? 'sun' : 'moon') + '</span></button>';
+  }
+
   Views.more = function () {
     var ch = (A.churches && A.churches.items) || [];
     return {
@@ -177,22 +209,23 @@
       html:
         '<div class="vhead"><h2>더보기</h2><p class="small muted">찬송가와 교회 지도, 앱 설정이에요.</p></div>' +
         '<div class="startlist">' +
-          startCard('#/hymns', '🎵', '찬송가', '34곡 목록 · 공식 영상으로 듣기') +
-          startCard('#/map', '⛪', '천안 서북구 교회 지도', '정통 교단 교회 ' + ch.length + '곳 · 예배 시간') +
+          startCard('#/hymns', 'music', '찬송가', '34곡 목록 · 공식 영상으로 듣기', 'gold') +
+          startCard('#/map', 'church', '천안 서북구 교회 지도', '정통 교단 교회 ' + ch.length + '곳 · 예배 시간') +
         '</div>' +
         '<div class="sect"><h2>앱 설정</h2></div>' +
         '<div class="startlist">' +
           '<button class="start" data-act="font-sheet">' +
-            '<span class="start__ic" aria-hidden="true">가</span>' +
+            '<span class="start__ic start__ic--gold" aria-hidden="true">가</span>' +
             '<span class="start__body"><b>글자 크기</b><small>보통 · 크게 · 아주 크게</small></span>' +
-            '<span class="start__go" aria-hidden="true">›</span></button>' +
-          startCard('#/about', 'ⓘ', '앱 소개', '기능 · 저작권 · 교회 지도 기준') +
+            '<span class="start__go" aria-hidden="true">' + Core.icon('chevron') + '</span></button>' +
+          themeRowHTML() +
+          startCard('#/about', 'info', '앱 소개', '기능 · 저작권 · 교회 지도 기준') +
           '<a class="start" href="privacy.html">' +
-            '<span class="start__ic" aria-hidden="true">🔒</span>' +
+            '<span class="start__ic" aria-hidden="true">' + Core.icon('lock') + '</span>' +
             '<span class="start__body"><b>개인정보처리방침</b><small>기록은 이 기기에만 저장됩니다</small></span>' +
-            '<span class="start__go" aria-hidden="true">›</span></a>' +
+            '<span class="start__go" aria-hidden="true">' + Core.icon('chevron') + '</span></a>' +
         '</div>' +
-        '<div class="krvbar" style="margin-top:18px">이 앱의 성경 본문은 <b>개역한글(1961)</b>입니다 · <b>개역개정이 아닙니다</b></div>'
+        '<div class="krvbar" style="margin-top:20px">이 앱의 성경 본문은 <b>개역한글(1961)</b>입니다 · <b>개역개정이 아닙니다</b></div>'
     };
   };
 
@@ -204,8 +237,8 @@
         '<div class="card stack">' +
           '<h3 style="font-size:15px">무엇을 할 수 있나요</h3>' +
           '<p class="small muted">· 오늘의 말씀 — 날짜에 맞춘 구절, 말씀 카드 이미지 저장·공유<br>' +
-          '· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수) + ♾️ 무한 랜덤 퀴즈(66권에서 매번 새 10문제)<br>' +
-          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 66구절, 속도 조절) + 🔀 무작위 구절 뽑기(66권에서 새 구절)<br>' +
+          '· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수) + 무한 랜덤 퀴즈(66권에서 매번 새 10문제)<br>' +
+          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 66구절, 속도 조절) + 무작위 구절 뽑기(66권에서 새 구절)<br>' +
           '· 개역한글 전체 66권 검색·읽기, 통독 체크와 연속 읽기 기록<br>' +
           '· 글자 크기 조절(보통·크게·아주 크게)<br>' +
           '· 찬송가 34곡 목록과 공식 영상 검색, 천안 서북구 정통 교단 교회 지도</p>' +
@@ -300,12 +333,28 @@
     Core.toast('글자 크기를 바꿨어요.');
   };
 
+  Actions['theme-set'] = function (el) {
+    var t = Core.setTheme(el.getAttribute('data-v'));
+    syncThemeUI();
+    window.App.render();
+    Core.closeSheet();
+    Core.toast(t === 'dark' ? '어두운 테마로 바꿨어요.' : '밝은 테마로 바꿨어요.');
+  };
+  Actions['theme-toggle'] = function () {
+    var t = Core.toggleTheme();
+    syncThemeUI();
+    window.App.render();
+    Core.toast(t === 'dark' ? '어두운 테마로 바꿨어요.' : '밝은 테마로 바꿨어요.');
+  };
+
   /* ---------------- 시작 ---------------- */
   function boot() {
     appEl = document.getElementById('app');
     navEl = document.getElementById('tabbar');
+    Core.applyTheme(Core.theme());
     Core.applyFont();
     navEl.innerHTML = tabbarHTML();
+    syncThemeUI();
     window.addEventListener('hashchange', render);
     render();
 
