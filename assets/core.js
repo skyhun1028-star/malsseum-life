@@ -118,8 +118,7 @@
   /* ---------------- 본문 표기 (개역한글 · 개역개정 아님) ---------------- */
   Core.KRV = '개역한글(1961)';
   Core.krvBadge = function (extra) {
-    return '<span class="krvbadge' + (extra ? ' ' + extra : '') + '">' +
-      (Core.icon ? Core.icon('book') : '') + '개역한글판 · 개역개정 아님</span>';
+    return '<span class="krvbadge' + (extra ? ' ' + extra : '') + '">개역한글판 · 개역개정 아님</span>';
   };
   Core.krvNote = function () {
     return '<div class="krvbar">본문은 저작권이 끝난 <b>개역한글(1961)</b>입니다 · <b>개역개정이 아닙니다</b></div>';
