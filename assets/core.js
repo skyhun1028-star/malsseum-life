@@ -5,7 +5,7 @@
   'use strict';
 
   var A = window.BIBLE_APP_DATA = window.BIBLE_APP_DATA || {};
-  var Core = window.Core = {};
+  var Core = window.Core = window.Core || {};   /* icons.js 가 먼저 만든 자리를 덮어쓰지 않는다 */
   window.Actions = window.Actions || {};
 
   /* ---------------- 유틸 ---------------- */
