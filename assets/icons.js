@@ -77,28 +77,13 @@
       ' aria-hidden="true" focusable="false"' + st + '>' + body + '</svg>';
   };
 
-  /* 오늘의 말씀 카드 장식 — 은은한 보태니컬 잎 가지 */
+  /* 오늘의 말씀 카드 장식 — 오른쪽 아래에 은은하게 비치는 잎 실루엣 */
   Core.ornament = function (cls) {
-    return '<svg class="' + (cls || 'orn') + '" viewBox="0 0 220 220" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">' +
-      '<path d="M30 212C70 172 104 134 176 52" opacity=".45"/>' +
-      '<g fill="currentColor" stroke="none" opacity=".13">' +
-        '<ellipse cx="72" cy="168" rx="28" ry="11" transform="rotate(-38 72 168)"/>' +
-        '<ellipse cx="106" cy="132" rx="27" ry="10.5" transform="rotate(-38 106 132)"/>' +
-        '<ellipse cx="140" cy="96" rx="25" ry="10" transform="rotate(-38 140 96)"/>' +
-        '<ellipse cx="170" cy="64" rx="22" ry="9" transform="rotate(-38 170 64)"/>' +
-        '<ellipse cx="86" cy="130" rx="25" ry="10" transform="rotate(26 86 130)"/>' +
-        '<ellipse cx="120" cy="94" rx="24" ry="9.5" transform="rotate(26 120 94)"/>' +
-        '<ellipse cx="152" cy="60" rx="22" ry="9" transform="rotate(26 152 60)"/>' +
-      '</g>' +
-      '<g opacity=".4">' +
-        '<ellipse cx="72" cy="168" rx="28" ry="11" transform="rotate(-38 72 168)"/>' +
-        '<ellipse cx="106" cy="132" rx="27" ry="10.5" transform="rotate(-38 106 132)"/>' +
-        '<ellipse cx="140" cy="96" rx="25" ry="10" transform="rotate(-38 140 96)"/>' +
-        '<ellipse cx="170" cy="64" rx="22" ry="9" transform="rotate(-38 170 64)"/>' +
-        '<ellipse cx="86" cy="130" rx="25" ry="10" transform="rotate(26 86 130)"/>' +
-        '<ellipse cx="120" cy="94" rx="24" ry="9.5" transform="rotate(26 120 94)"/>' +
-        '<ellipse cx="152" cy="60" rx="22" ry="9" transform="rotate(26 152 60)"/>' +
-      '</g>' +
+    return '<svg class="' + (cls || 'orn') + '" viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none" stroke="none">' +
+      '<path d="M22 196C22 122 72 58 190 26 190 120 134 196 40 196Z" fill="currentColor" opacity=".10"/>' +
+      '<path d="M30 190C70 144 116 96 182 38" stroke="currentColor" stroke-width="1.4" opacity=".10"/>' +
+      '<path d="M96 176c2-20 10-36 24-48" stroke="currentColor" stroke-width="1.2" opacity=".07"/>' +
+      '<path d="M132 156c2-18 9-32 22-43" stroke="currentColor" stroke-width="1.2" opacity=".07"/>' +
     '</svg>';
   };
 })();
