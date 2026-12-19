@@ -33,19 +33,19 @@ html[data-theme="dark"] .kicker{color:var(--gold-2)}
 html[data-theme="dark"] .kicker--sage{color:var(--sage)}
 .pagehead h1{font-family:var(--serif);font-size:calc(26px*var(--fs));font-weight:700;line-height:1.42;letter-spacing:-.015em;margin-top:13px}
 @media (min-width:700px){ .pagehead h1{font-size:calc(31px*var(--fs))} }
-.pagehead .deck{margin-top:11px;color:var(--ink-2);font-size:calc(15px*var(--fs));line-height:1.85}
+.pagehead .deck{margin-top:11px;color:var(--ink-2);font-size:calc(15.5px*var(--fs));line-height:1.85}
 .article__meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:14px;color:var(--ink-3);
   font-size:calc(12.5px*var(--fs));font-weight:600}
 .article__meta .dot{opacity:.5}
 
 /* ---------- 읽는 글(prose) ---------- */
-.prose{padding:22px 20px 24px;font-size:calc(16px*var(--fs));line-height:1.95;color:var(--ink)}
+.prose{padding:22px 20px 24px;font-size:calc(17px*var(--fs));line-height:1.95;color:var(--ink)}
 @media (min-width:700px){ .prose{padding:28px 30px 30px} }
 .prose > :first-child{margin-top:0}
-.prose h2{font-family:var(--serif);font-size:calc(19.5px*var(--fs));font-weight:700;line-height:1.5;letter-spacing:-.01em;
+.prose h2{font-family:var(--serif);font-size:calc(20.5px*var(--fs));font-weight:700;line-height:1.5;letter-spacing:-.01em;
   margin:32px 0 12px;display:flex;align-items:baseline;gap:9px}
 .prose h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold-2);flex:0 0 auto;transform:translateY(-3px)}
-.prose h3{font-size:calc(16px*var(--fs));font-weight:750;line-height:1.55;margin:22px 0 6px;color:var(--ink)}
+.prose h3{font-size:calc(16.5px*var(--fs));font-weight:750;line-height:1.55;margin:22px 0 6px;color:var(--ink)}
 .prose p{margin:0 0 14px}
 .prose ul,.prose ol{margin:0 0 16px;padding-left:22px;list-style:disc}
 .prose ol{list-style:decimal}
@@ -56,19 +56,19 @@ html[data-theme="dark"] .kicker--sage{color:var(--sage)}
 html[data-theme="dark"] .prose a{color:var(--gold-2)}
 .prose blockquote{margin:0 0 18px;padding:17px 18px;border-radius:16px;border:1px solid var(--line);
   border-left:4px solid var(--gold-2);background:var(--paper-2);font-family:var(--serif);
-  font-size:calc(16.5px*var(--fs));line-height:1.92;color:var(--ink)}
+  font-size:calc(17.5px*var(--fs));line-height:1.92;color:var(--ink)}
 .prose blockquote p{margin:0 0 7px}
 .prose blockquote p:last-of-type{margin-bottom:0}
 .prose blockquote cite{display:block;margin-top:9px;font-style:normal;font-family:var(--font);
   font-size:calc(12.5px*var(--fs));color:var(--ink-3);font-weight:650}
-.prose .vno{color:var(--ink-3);font-size:calc(11.5px*var(--fs));font-weight:750;font-family:var(--font);margin-right:5px;vertical-align:1px}
+.prose .vno{color:var(--ink-3);font-size:calc(12px*var(--fs));font-weight:750;font-family:var(--font);margin-right:5px;vertical-align:1px}
 .prose hr{border:0;height:1px;background:var(--line-2);margin:26px 0}
 
 /* 기도문 상자 */
 .prayer{margin:26px 0 4px;padding:18px 18px 16px;border-radius:18px;border:1px solid rgba(107,138,95,.28);background:var(--sage-soft)}
 .prayer h2{margin:0 0 10px;font-size:calc(17px*var(--fs))}
 .prayer h2::before{background:var(--sage-2)}
-.prayer p{margin:0 0 9px;font-family:var(--serif);font-size:calc(15.5px*var(--fs));line-height:1.92}
+.prayer p{margin:0 0 9px;font-family:var(--serif);font-size:calc(16.5px*var(--fs));line-height:1.92}
 .prayer p:last-child{margin-bottom:0}
 
 /* 작은 안내 상자 */
@@ -105,15 +105,15 @@ html[data-theme="dark"] .factcard{background:var(--card-2)}
 .postcard__meta .tag--sage{background:var(--sage-soft);color:var(--sage)}
 html[data-theme="dark"] .postcard__meta .tag{color:var(--gold-2)}
 html[data-theme="dark"] .postcard__meta .tag--sage{color:var(--sage)}
-.postcard__title{display:block;font-family:var(--serif);font-size:calc(17px*var(--fs));font-weight:700;line-height:1.5;letter-spacing:-.012em}
-.postcard__sum{display:block;margin-top:6px;font-size:calc(13.2px*var(--fs));line-height:1.78;color:var(--ink-2)}
+.postcard__title{display:block;font-family:var(--serif);font-size:calc(17.5px*var(--fs));font-weight:700;line-height:1.5;letter-spacing:-.012em}
+.postcard__sum{display:block;margin-top:6px;font-size:calc(14px*var(--fs));line-height:1.78;color:var(--ink-2)}
 .postcard__go{display:inline-block;margin-top:9px;font-size:calc(12.5px*var(--fs));font-weight:750;color:var(--gold)}
 html[data-theme="dark"] .postcard__go{color:var(--gold-2)}
 
 /* ---------- 첫 화면의 읽을거리 섹션 ---------- */
 .homeread{margin-top:2px}
 .homeread[hidden]{display:none}
-.homeread__intro{margin:0 0 2px;padding:0 2px;font-size:calc(13.5px*var(--fs));line-height:1.85;color:var(--ink-2)}
+.homeread__intro{margin:0 0 2px;padding:0 2px;font-size:calc(14px*var(--fs));line-height:1.85;color:var(--ink-2)}
 .homeread .sect{margin:26px 0 12px}
 .homeread .sect:first-child{margin-top:24px}
 

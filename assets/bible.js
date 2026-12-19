@@ -239,7 +239,7 @@
       Core.krvNote() +
       '<div class="search"><label class="field">' + Core.icon('search') +
         '<input type="search" id="bibleQ" data-live="bible-input" value="' + Core.esc(Bible.q) + '" ' +
-        'placeholder="단어·구절·장절 (예: 사랑, 시 23:1)" aria-label="성경 검색" autocomplete="off"></label>' +
+        'placeholder="단어·구절·장절 (예: 사랑)" aria-label="성경 검색" autocomplete="off"></label>' +
         '<button class="iconbtn" data-act="bible-clear" aria-label="지우기">' + Core.icon('x') + '</button>' +
       '</div>' +
       '<div id="bibleBody">' + bodyHTML() + '</div>' +

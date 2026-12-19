@@ -223,7 +223,7 @@ html[data-theme="dark"] .hero__orn{opacity:.36;color:var(--sage)}
   margin:16px 0 12px;letter-spacing:-.008em;
   color:var(--ink)
 }
-.hero__ref{font-size:calc(13.5px*var(--fs));color:var(--gold);font-weight:750;letter-spacing:.01em}
+.hero__ref{font-size:calc(14px*var(--fs));color:var(--gold);font-weight:750;letter-spacing:.01em}
 .hero__krv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .linkbtn{font-size:calc(12.5px*var(--fs));font-weight:700;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 .hero__acts{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
@@ -271,11 +271,15 @@ html[data-theme="dark"] .start__ic--blue{background:rgba(156,188,224,.13)}
 }
 
 /* ---------- 좁은 화면(휴대폰) 보정: 주 버튼을 한 줄씩 쌓아 글자가 잘리지 않게 ---------- */
+/* 큰 휴대폰·작은 태블릿(441~560px)에서도 글자가 커지면 주 버튼 두 개가 한 줄에 빡빡하므로 한 줄씩 쌓는다 */
+@media (min-width:441px) and (max-width:560px){
+  .hero__acts--main{grid-template-columns:1fr;gap:8px}
+}
 @media (max-width:440px){
   .hero{padding:22px 18px 18px}
   .hero__acts--main{grid-template-columns:1fr;gap:8px}
   .hero__acts--sub{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-  .hero__acts--sub .btn{padding:0 5px;gap:5px}
+  .hero__acts--sub .btn{padding:0 4px;gap:4px;font-size:calc(12px*var(--fs));letter-spacing:-.02em;white-space:nowrap}
   .hero__acts--sub .btn .ic{width:15px;height:15px}
   .appbar p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .appbar__say{display:none}
@@ -421,7 +425,7 @@ a.chip:hover{border-color:var(--gold-3);text-decoration:none}
 .vitem.is-done{border-color:rgba(107,138,95,.45);background:linear-gradient(180deg,var(--sage-soft),var(--card))}
 .vitem__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .vitem__ref{font-size:calc(13px*var(--fs));font-weight:750;color:var(--gold)}
-.vitem__text{font-family:var(--serif);font-size:calc(15px*var(--fs));line-height:1.75;color:var(--ink-2);margin-top:7px;
+.vitem__text{font-family:var(--serif);font-size:calc(16px*var(--fs));line-height:1.75;color:var(--ink-2);margin-top:7px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dots{display:flex;gap:4px;margin-top:10px;align-items:center}
 .dot{width:18px;height:5px;border-radius:99px;background:var(--line)}
@@ -477,7 +481,7 @@ a.chip:hover{border-color:var(--gold-3);text-decoration:none}
 /* ---------- search ---------- */
 .search{display:flex;gap:9px;align-items:center}
 .field{
-  flex:1 1 auto;display:flex;align-items:center;gap:10px;padding:0 14px;height:54px;border-radius:15px;
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:0 14px;height:54px;border-radius:15px;
   border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-2);color:var(--ink-3)
 }
 .field .ic{width:20px;height:20px}
@@ -486,7 +490,7 @@ a.chip:hover{border-color:var(--gold-3);text-decoration:none}
 .results{display:grid;gap:9px;margin-top:14px}
 .hit{display:block;width:100%;text-align:left;padding:14px 15px;border-radius:15px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-2)}
 .hit__ref{display:block;font-size:calc(12.5px*var(--fs));font-weight:750;color:var(--gold)}
-.hit__text{display:block;font-family:var(--serif);font-size:calc(15px*var(--fs));line-height:1.8;margin-top:4px;color:var(--ink-2)}
+.hit__text{display:block;font-family:var(--serif);font-size:calc(16px*var(--fs));line-height:1.8;margin-top:4px;color:var(--ink-2)}
 .hit mark{background:var(--gold-soft);color:inherit;border-radius:5px;padding:0 2px}
 .bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .bookgrid button{padding:13px 6px;border-radius:13px;border:1px solid var(--line);background:var(--card);
@@ -508,7 +512,7 @@ a.chip:hover{border-color:var(--gold-3);text-decoration:none}
   background:var(--gold-soft);color:var(--gold)}
 .hitem__no .ic{width:18px;height:18px}
 .hitem__body{flex:1 1 auto;min-width:0}
-.hitem__body b{display:block;font-size:calc(14.5px*var(--fs));font-weight:700}
+.hitem__body b{display:block;font-size:calc(15.5px*var(--fs));font-weight:700}
 .hitem__body small{font-size:calc(11.5px*var(--fs));color:var(--ink-3)}
 .hitem__go{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;min-height:38px;padding:0 10px;
   border-radius:10px;border:1px solid var(--line);
@@ -623,19 +627,20 @@ a.chip:hover{border-color:var(--gold-3);text-decoration:none}
 }
 
 /* ---------- 글자 크기 조절 (가 / 가+) ----------
-   html[data-fs] 값을 바꾸면 --fs 배율이 바뀌고, 읽는 글자들이 함께 커진다. */
-:root{--fs:1}
-html[data-fs="lg"]{--fs:1.12}
-html[data-fs="xl"]{--fs:1.26}
+   html[data-fs] 값을 바꾸면 --fs 배율이 바뀌고, 읽는 글자들이 함께 커진다.
+   2026-12-19: 기본(보통)을 1.06배로 올려 중장년·어르신도 편하게 읽도록 조정 */
+:root{--fs:1.06}
+html[data-fs="lg"]{--fs:1.18}
+html[data-fs="xl"]{--fs:1.32}
 /* 오늘의 말씀 카드 본문 — 모바일·PC 모두 크게 */
-.hero__text{font-size:calc(22px*var(--fs));line-height:1.9}
-@media (min-width:600px){ .hero__text{font-size:calc(25px*var(--fs));line-height:1.85} }
-@media (min-width:900px){ .hero__text{font-size:calc(28px*var(--fs));line-height:1.8} }
-.vtext{font-size:calc(19px*var(--fs))}
-.blankbox{font-size:calc(19px*var(--fs))}
-.kara__text{font-size:calc(24px*var(--fs))}
-.question{font-size:calc(19px*var(--fs))}
-.fb__verse{font-size:calc(15.5px*var(--fs))}
-.opt{font-size:calc(15.5px*var(--fs))}
-.rverse .t{font-size:calc(17px*var(--fs))}
-.slot{font-size:calc(15.5px*var(--fs));height:auto;min-height:calc(38px*var(--fs))}
+.hero__text{font-size:calc(23px*var(--fs));line-height:1.9}
+@media (min-width:600px){ .hero__text{font-size:calc(26px*var(--fs));line-height:1.85} }
+@media (min-width:900px){ .hero__text{font-size:calc(29px*var(--fs));line-height:1.8} }
+.vtext{font-size:calc(20px*var(--fs))}
+.blankbox{font-size:calc(20px*var(--fs))}
+.kara__text{font-size:calc(25px*var(--fs))}
+.question{font-size:calc(20px*var(--fs))}
+.fb__verse{font-size:calc(16.5px*var(--fs))}
+.opt{font-size:calc(16px*var(--fs))}
+.rverse .t{font-size:calc(18px*var(--fs))}
+.slot{font-size:calc(16px*var(--fs));height:auto;min-height:calc(38px*var(--fs))}
