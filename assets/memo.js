@@ -147,7 +147,7 @@
       var blanks = pickBlankWords(it.text);
       if (!blanks.length) continue;
       var bookName = data.books[it.bi].name;
-      /* 뽑힌 구절이 이미 담아 둔 66구절이면 그 구절의 성우 낭독·빈칸을 그대로 쓴다 */
+      /* 뽑힌 구절이 이미 담아 둔 암송 구절이면 그 구절의 성우 낭독·빈칸을 그대로 쓴다 */
       var curated = null;
       verses().forEach(function (x) {
         if (!curated && x.book === bookName && x.chapter === it.ci && x.verse === it.vi) curated = x;
@@ -238,7 +238,7 @@
         '<div class="stat"><b>' + all.length + '</b><small>암송 구절</small></div>' +
       '</div>' +
       '<div class="chips">' + chips + '</div>' +
-      '<div class="sect"><h2>66구절 목록</h2><span class="more">성우 낭독 mp3</span></div>' +
+      '<div class="sect"><h2>' + verses().length + '구절 목록</h2><span class="more">성우 낭독 mp3</span></div>' +
       '<div class="row" style="gap:6px;margin:4px 0 12px">' + 
         '<button class="chip' + (Memo.only === 'all' ? ' is-on' : '') + '" data-act="memo-only" data-v="all">전체</button>' +
         '<button class="chip' + (Memo.only === 'todo' ? ' is-on' : '') + '" data-act="memo-only" data-v="todo">외우는 중</button>' +

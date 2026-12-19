@@ -142,6 +142,7 @@
     var offset = Core.todayOffset().n;
     var ch = (A.churches && A.churches.items) || [];
     var qTotal = (A.quiz || []).reduce(function (n, l) { return n + l.questions.length; }, 0);
+    var vTotal = (A.verses || []).length;
 
     var hero = v ? (
       '<section class="hero" aria-label="오늘의 말씀">' +
@@ -173,7 +174,7 @@
         '<div class="startgrid">' +
           startCard('#/bible', 'book', '성경 보기', '개역한글 66권 · 검색과 통독') +
           startCard('#/quiz', 'quiz', '말씀 퀴즈', '4단계 + 무한 랜덤 · ' + qTotal + '문제') +
-          startCard('#/memo', 'mic', '암송 트레이너', '66구절 · 읽기→빈칸→초성→통암송') +
+          startCard('#/memo', 'mic', '암송 트레이너', vTotal + '구절 · 읽기→빈칸→초성→통암송') +
           startCard('#/hymns', 'music', '찬송가', '34곡 목록 · 공식 영상으로 듣기', 'gold') +
         '</div>' +
         '<div class="sect"><h2>나의 기록</h2><span class="more">이 기기에 저장됩니다</span></div>' +
@@ -238,6 +239,7 @@
   };
 
   Views.about = function () {
+    var vTotal = (A.verses || []).length;
     return {
       title: '앱 소개',
       html:
@@ -246,7 +248,7 @@
           '<h3 style="font-size:15px">무엇을 할 수 있나요</h3>' +
           '<p class="small muted">· 오늘의 말씀 — 날짜에 맞춘 구절, 말씀 카드 이미지 저장·공유<br>' +
           '· 말씀 퀴즈 4단계(유년부·청년·장년·성경 고수) + 무한 랜덤 퀴즈(66권에서 매번 새 10문제)<br>' +
-          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 66구절, 속도 조절) + 무작위 구절 뽑기(66권에서 새 구절)<br>' +
+          '· 암송 트레이너 — 읽기 → 빈칸 → 초성 → 통암송(성우 낭독 ' + vTotal + '구절, 속도 조절) + 무작위 구절 뽑기(66권에서 새 구절)<br>' +
           '· 개역한글 전체 66권 검색·읽기, 통독 체크와 연속 읽기 기록<br>' +
           '· 글자 크기 조절(보통·크게·아주 크게)<br>' +
           '· 찬송가 34곡 목록과 공식 영상 검색, 천안 서북구 정통 교단 교회 지도</p>' +
